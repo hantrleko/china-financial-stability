@@ -1,0 +1,2807 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>中国金融监管与市场稳定架构 · 交互图解</title>
+<style id="appCss">
+
+  :root{
+    --bg:#f4f2ec; --card:#fff; --ink:#1f2328; --muted:#6b7280; --line:#d9d5cc;
+    --core:#d9531e; --core-bg:#fff1ea; --blue:#1f6fd1; --gray:#7a7a7a; --spec:#b45309;
+    --font:"Source Sans 3","IBM Plex Sans","Helvetica Neue","Segoe UI",Arial,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Source Han Sans SC",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:var(--font);background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5;overflow:hidden;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:10px 16px;background:#fff;border-bottom:1px solid var(--line)}
+  header h1{font-size:16px;font-weight:600;margin-right:8px;white-space:nowrap}
+  header h1 small{font-size:12px;color:var(--muted);font-weight:400;margin-left:8px}
+  .controls{display:flex;align-items:center;gap:10px;margin-left:auto;flex-wrap:wrap}
+  .controls input[type=text]{padding:5px 10px;border:1px solid var(--line);border-radius:6px;font:inherit;font-size:13px;width:220px;background:#fff}
+  .controls label{font-size:12px;color:#374151;display:flex;align-items:center;gap:4px;cursor:pointer;user-select:none}
+  .controls .zb{width:28px;height:28px;border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer;font-size:15px;line-height:1}
+  main{flex:1;min-height:0;display:flex}
+  #canvasWrap{position:relative;flex:1;overflow:hidden;background:
+    linear-gradient(90deg,rgba(0,0,0,.025) 1px,transparent 1px) 0 0/40px 40px,
+    linear-gradient(rgba(0,0,0,.025) 1px,transparent 1px) 0 0/40px 40px,var(--bg)}
+  svg#svg{width:100%;height:100%;display:block;cursor:grab}
+  svg#svg.panning{cursor:grabbing}
+  #hint{position:absolute;right:14px;top:12px;font-size:12px;color:var(--muted);background:rgba(255,255,255,.9);padding:6px 10px;border-radius:8px;border:1px solid var(--line);pointer-events:none}
+  #tooltip{position:absolute;pointer-events:none;background:rgba(31,35,40,.94);color:#fff;font-size:12px;padding:6px 9px;border-radius:6px;max-width:260px;display:none;z-index:10;line-height:1.45}
+  aside{width:340px;background:#fff;border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+  #legendBox{border-bottom:1px solid var(--line);padding:10px 16px 8px}
+  #legendBox .lh{font-size:13px;font-weight:600;color:#374151;cursor:pointer;user-select:none;display:flex;justify-content:space-between;align-items:center}
+  #legendBox .lh span{font-size:11px;color:var(--muted);font-weight:400}
+  #legend{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:12px;padding-top:6px}
+  #legend .lt{grid-column:1/-1;font-weight:600;color:#374151;margin-top:4px}
+  #legend .li{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none;color:#374151;white-space:nowrap}
+  #legend .li.off{opacity:.35}
+  #legend .li.fixed{cursor:default}
+  #legend svg{width:34px;height:12px;flex:none}
+  #panel{padding:14px 16px 20px;overflow:auto;flex:1;min-height:120px}
+  #panel h2{font-size:16px;margin:2px 0 6px;line-height:1.35}
+  #panel .tag{display:inline-block;font-size:11px;letter-spacing:.06em;color:#fff;background:#6b7280;border-radius:4px;padding:1px 6px}
+  #panel .tag.core{background:var(--core)}
+  #panel .tag.spec{background:var(--spec)}
+  #panel .tier{font-size:12px;color:var(--muted);margin-bottom:8px}
+  #panel .desc{font-size:13px;color:#374151;margin:6px 0 10px}
+  #panel .data{font-size:13px;color:var(--core);font-weight:600;margin-bottom:8px}
+  #panel h3{font-size:13px;margin:12px 0 6px;color:#374151}
+  #panel ul{list-style:none}
+  #panel li{font-size:12.5px;padding:5px 0;border-bottom:1px dashed var(--line);color:#374151}
+  #panel li .st{display:inline-block;width:20px}
+  #panel .ok{color:#15803d;font-weight:700}
+  #panel .approx{color:var(--spec);font-weight:700}
+  #panel .src{display:block;color:var(--muted);font-size:11.5px}
+  #panel .empty{color:var(--muted);font-size:13px}
+  #dataBox{border-top:1px solid var(--line);flex:none}
+  #dataBox .dh{font-size:13px;font-weight:600;color:#374151;cursor:pointer;user-select:none;display:flex;justify-content:space-between;align-items:center;padding:9px 16px}
+  #dataBox .dh span{font-size:11px;color:var(--muted);font-weight:400}
+  #dataTable{max-height:44vh;overflow:auto;padding:0 16px 10px}
+  #dataTable .note{font-size:12px;color:var(--muted);margin:0 0 6px}
+  #dataTable .dr{padding:7px 0;border-bottom:1px dashed var(--line);font-size:12.5px}
+  #dataTable .dr .num{font-weight:600;color:var(--core)}
+  #dataTable .dr .meta{color:var(--muted);font-size:11.5px;margin-top:2px;display:block}
+  #dataTable .st.ok{color:#15803d;font-weight:700;margin-right:4px}
+  #dataTable .st.approx{color:var(--spec);font-weight:700;margin-right:4px}
+  /* SVG elements */
+  .node{cursor:pointer}
+  .node rect.box{fill:#fff;stroke:#2b2b2b;stroke-width:1.4}
+  .node.ministry rect.box{stroke:#8a8a8a;fill:#fafaf8}
+  .node.intermediary rect.box{stroke:#b5b1a8;fill:#fafaf8}
+  .node.local rect.box{stroke:#8a8a8a;stroke-dasharray:6 4;fill:#fff}
+  .node.person rect.box{stroke:#1f3a5f;fill:#f3f6fb}
+  .node.core rect.box{stroke:var(--core);stroke-width:2.4;fill:var(--core-bg)}
+  .node.outcome rect.box{stroke:#2b2b2b;fill:#fff}
+  .node.spec rect.box{stroke:var(--spec);stroke-dasharray:6 4;fill:#fffaf3}
+  .node.spec .title{fill:#7c3a06}
+  .node text{pointer-events:none}
+  .node .tag{font-size:9.5px;letter-spacing:.08em;fill:#9ca3af;font-weight:600}
+  .node .title{font-size:13px;font-weight:700;fill:#111827}
+  .node .ln{font-size:11.5px;fill:#4b5563}
+  .node .dat{font-size:12px;font-weight:700;fill:var(--core)}
+  /* hover / selection: bold only, never hide */
+  .node.up rect.box{stroke-width:3.6px}
+  .node.core.up rect.box{stroke-width:4.4px}
+  .node.hl rect.box{stroke-width:4.4px;filter:drop-shadow(0 0 6px rgba(31,35,40,.45))}
+  .node.core.hl rect.box{filter:drop-shadow(0 0 7px rgba(217,83,30,.6))}
+  .node.up:not(.core):not(.person) rect.box,.node.hl:not(.core):not(.person) rect.box{fill:#fff7f1}
+  /* 动效：节点边框上巡游的光带（亮头 + 渐隐尾；颜色取自该节点边框色：--tc 尾部原色，--hc 头部提亮色） + 连线上的流光 */
+  .ring,.flow{pointer-events:none}
+  .ring .t3{stroke:var(--tc);stroke-opacity:.14}
+  .ring .t2{stroke:var(--tc);stroke-opacity:.26}
+  .ring .t1{stroke:var(--hc);stroke-opacity:.55}
+  .ring .t0{stroke:var(--hc);stroke-opacity:.95}
+  .flow.halo{stroke:#ff8a3d}
+  .flow.core{stroke:#fff}
+  @keyframes hlPulse{0%,100%{filter:drop-shadow(0 0 5px rgba(31,35,40,.4))}50%{filter:drop-shadow(0 0 12px rgba(31,35,40,.6))}}
+  @keyframes hlPulseCore{0%,100%{filter:drop-shadow(0 0 6px rgba(217,83,30,.5))}50%{filter:drop-shadow(0 0 14px rgba(217,83,30,.75))}}
+  .node.hl rect.box{animation:hlPulse 1.6s ease-in-out infinite}
+  .node.core.hl rect.box{animation:hlPulseCore 1.6s ease-in-out infinite}
+  @media (prefers-reduced-motion: reduce){.node.hl rect.box,.node.core.hl rect.box{animation:none}}
+  .node.dim{opacity:.3}
+  .node.hit rect.box{stroke:#f59e0b;stroke-width:3}
+  .edge{fill:none;cursor:pointer;transition:opacity .15s;stroke-linejoin:round}
+  .edge.up{filter:drop-shadow(0 0 2px rgba(0,0,0,.3))}
+  .edge.dim{opacity:.12}
+  .elabel{font-size:11px;cursor:pointer;transition:opacity .15s}
+  .elabel.dim{opacity:.12}
+  .elabel rect{fill:rgba(255,255,255,.92);stroke:#e5e1d8;stroke-width:.6}
+  .elabel.up text{font-weight:700}
+  .elabel.up rect{stroke:#b5b1a8;stroke-width:1}
+  .tiercard rect{fill:#fff;stroke:#c9c5bb}
+  .tiercard .tt{font-size:15px;font-weight:700;fill:#111827}
+  .tiercard .td{font-size:11px;fill:#6b7280}
+  .tiercard.spec rect{stroke:#e0c9a8;fill:#fffaf3}
+  .tiercard.spec .tt{fill:#7c3a06}
+  /* 工具栏按钮 / 侧栏开关 / 图层开关 */
+  .tb{padding:5px 10px;border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer;font:inherit;font-size:12px;color:#374151;white-space:nowrap;line-height:1.4}
+  .tb:hover{background:#f3f2ee}
+  .tb:disabled{opacity:.45;cursor:not-allowed}
+  .tb.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+  #panelToggle{order:2;flex:none}
+  #panelToggle .m{display:none}
+  .tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .tools .sep{width:1px;height:18px;background:var(--line)}
+  body.no-aside aside{display:none}
+  #legend .li.layer{cursor:pointer}
+  #legend .li.layer input{margin:0 0 0 2px}
+  /* 提示 / 导出弹窗 */
+  #toast{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);background:rgba(31,35,40,.94);color:#fff;font-size:13px;padding:8px 14px;border-radius:8px;z-index:20;pointer-events:none;max-width:80%;text-align:center}
+  #modal{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:30;display:flex;align-items:center;justify-content:center;padding:16px}
+  #modal .mb{background:#fff;border-radius:10px;width:min(760px,100%);max-height:90vh;display:flex;flex-direction:column;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+  #modal .mh{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line);font-weight:600;font-size:14px}
+  #modal .mh button{border:0;background:none;font-size:16px;cursor:pointer;color:#374151}
+  #modal textarea{flex:1;min-height:220px;max-height:56vh;margin:10px 14px;padding:10px;border:1px solid var(--line);border-radius:6px;font:12px/1.45 ui-monospace,Consolas,Menlo,monospace;resize:vertical;white-space:pre;color:#111827;background:#fbfaf7}
+  #modal .mf{display:flex;gap:8px;justify-content:flex-end;padding:0 14px 12px;flex-wrap:wrap}
+  #hintM{display:none}
+  /* ---------- 移动端（≤860px）：画布铺满，侧栏变为底部抽屉；桌面端规则不受影响 ---------- */
+  @media (max-width: 860px){
+    html,body{height:100dvh}
+    body{-webkit-text-size-adjust:100%}
+    header{flex-wrap:wrap;gap:6px 8px;padding:8px 10px}
+    header h1{font-size:13px;white-space:normal;flex:1 1 auto;margin-right:0;min-width:0}
+    header h1 small{display:block;margin-left:0;font-size:10.5px}
+    #panelToggle{order:0;margin-left:auto}
+    #panelToggle .d{display:none}
+    #panelToggle .m{display:inline}
+    .controls{margin-left:0;flex:1 1 100%;gap:6px;flex-wrap:wrap;min-width:0}
+    .controls input[type=text]{flex:1 1 100%;width:auto}
+    .tools{flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px;min-width:0}
+    .tools>*{flex:none}
+    .tools .sep{display:none}
+    .controls label{font-size:11px;white-space:nowrap}
+    .tb{padding:5px 8px;font-size:11.5px}
+    main{position:relative}
+    #canvasWrap{position:absolute;inset:0}
+    svg#svg{touch-action:none;-webkit-user-select:none;-webkit-touch-callout:none}
+    #hint{display:none}
+    #hintM{display:block;position:absolute;left:10px;bottom:10px;font-size:11px;color:var(--muted);background:rgba(255,255,255,.88);padding:4px 8px;border-radius:8px;border:1px solid var(--line);pointer-events:none}
+    aside{position:absolute;left:0;right:0;bottom:0;top:auto;width:auto;height:60%;max-height:60%;border-left:0;border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(0,0,0,.14);transform:translateY(105%);transition:transform .25s ease;z-index:5}
+    body.no-aside aside{display:flex}
+    body.sheet-open aside{transform:none}
+    body.sheet-open #hintM{display:none}
+    #legendBox{padding:8px 12px 6px}
+    #panel{padding:10px 12px 14px;min-height:0}
+    #dataTable{max-height:40vh}
+    #modal{padding:10px}
+    #modal textarea{max-height:48vh;font-size:11px}
+  }
+  [hidden]{display:none!important}
+
+  footer#disclaimer{flex:none;z-index:6;background:#fff;border-top:1px solid var(--line);padding:7px 16px;font-size:11.5px;line-height:1.45;color:#6b7280;}
+  @media (max-width: 860px){
+    footer#disclaimer{font-size:10.5px;padding:6px 10px;padding-bottom:max(8px, env(safe-area-inset-bottom));}
+  }
+
+</style>
+</head>
+<body>
+<header>
+  <h1>中国金融监管与市场稳定架构 · 交互图解<small>合并版：机构与稳定框架 + 人事与决策链 + 核验数据</small></h1>
+  <button class="tb" id="panelToggle" title="显示 / 隐藏侧栏（图例 · 详情 · 核验数据）"><span class="d">◧ 侧栏</span><span class="m">面板 ▲</span></button>
+  <div class="controls">
+    <input id="search" type="text" placeholder="搜索机构 / 人名 / 缩写 / 关键词…">
+    <div class="tools">
+      <label><input type="checkbox" id="showLabels" checked>连线标注</label>
+      <label><input type="checkbox" id="showData" checked>数据</label>
+      <button class="zb" id="zin" title="放大">＋</button>
+      <button class="zb" id="zout" title="缩小">－</button>
+      <button class="zb" id="zreset" title="复位">⟲</button>
+      <span class="sep"></span>
+      <button class="tb" id="mAll" title="复制整张图的 Mermaid 流程图代码">Mermaid 全图</button>
+      <button class="tb" id="mSel" title="先点击固定一个节点：导出它及其全部上游链路" disabled>Mermaid 选中</button>
+      <button class="tb" id="pngBtn" title="把整张图复制为 PNG 到剪贴板（忽略高亮与缩放）">复制 PNG</button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <div id="canvasWrap">
+    <svg id="svg" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg>
+    <div id="hint">滚轮缩放 · 拖拽平移 · 悬停加粗上游链路 · 点击节点查看核验详情</div>
+    <div id="hintM">双指缩放 · 拖拽平移 · 点按节点看详情</div>
+    <div id="tooltip"></div>
+    <div id="toast" hidden></div>
+  </div>
+  <aside>
+    <div id="legendBox">
+      <div class="lh" id="legendToggle">图例 <span id="legendHint">点击连线类型可隐藏 / 显示 ▾</span></div>
+      <div id="legend"></div>
+    </div>
+    <div id="panel"></div>
+    <div id="dataBox">
+      <div class="dh" id="dataToggle">核验数据总表 <span id="dataHint"></span></div>
+      <div id="dataTable" hidden></div>
+    </div>
+  </aside>
+</main>
+<footer id="disclaimer">仅供学习研究，不构成投资、监管或法律建议。人事与数据以标注来源及时点为准，可能滞后。作者推演层已明确标注，非官方表述。</footer>
+<div id="modal" hidden>
+  <div class="mb">
+    <div class="mh"><span id="mTitle"></span><button id="mClose" title="关闭">✕</button></div>
+    <textarea id="mText" readonly spellcheck="false"></textarea>
+    <div class="mf"><button class="tb" id="mDl">下载文件</button><button class="tb" id="mCopy">复制代码</button></div>
+  </div>
+</div>
+<script>
+// ---------- 连线类型 ----------
+const TYPES = {
+  "admin": {
+    "label": "任命、隶属与名义问责",
+    "color": "#4a4a4a",
+    "dash": null,
+    "width": 1.6
+  },
+  "top": {
+    "label": "顶层统筹与协调",
+    "color": "#8a8a8a",
+    "dash": "2 5",
+    "width": 1.9
+  },
+  "equity": {
+    "label": "股权、控股或出资人职责",
+    "color": "#d9531e",
+    "dash": null,
+    "width": 2.6
+  },
+  "fund": {
+    "label": "流动性、保险与财政支持",
+    "color": "#1f6fd1",
+    "dash": null,
+    "width": 2.1
+  },
+  "entrust": {
+    "label": "清算结算、托管与市场公用",
+    "color": "#222222",
+    "dash": null,
+    "width": 1.6
+  },
+  "regulate": {
+    "label": "审慎、行为与市场监管",
+    "color": "#7a7a7a",
+    "dash": "7 5",
+    "width": 1.6
+  },
+  "map": {
+    "label": "政策传导映射（推演）",
+    "color": "#b45309",
+    "dash": "2 4",
+    "width": 1.4
+  }
+};
+
+// 节点样式：[kind, 图例名称（≤8字，适配两栏）, fill, stroke, stroke-width, dash]
+const KINDS = [
+  [
+    "core",
+    "稳定与市场核心",
+    "#fff1ea",
+    "#d9531e",
+    2.4,
+    null
+  ],
+  [
+    "top",
+    "顶层机关",
+    "#fff",
+    "#2b2b2b",
+    1.4,
+    null
+  ],
+  [
+    "person",
+    "决策负责人",
+    "#f3f6fb",
+    "#1f3a5f",
+    1.6,
+    null
+  ],
+  [
+    "ministry",
+    "中央监管机构",
+    "#fafaf8",
+    "#8a8a8a",
+    1.4,
+    null
+  ],
+  [
+    "intermediary",
+    "基础设施与支撑",
+    "#fafaf8",
+    "#b5b1a8",
+    1.4,
+    null
+  ],
+  [
+    "local",
+    "地方金融监管",
+    "#fff",
+    "#8a8a8a",
+    1.4,
+    "4 3"
+  ],
+  [
+    "outcome",
+    "市场承接端",
+    "#fff",
+    "#2b2b2b",
+    1.4,
+    null
+  ],
+  [
+    "spec",
+    "传导映射（推演）",
+    "#fffaf3",
+    "#b45309",
+    1.4,
+    "4 3"
+  ]
+];
+
+// ---------- 合并图：六层（第0层 → 决策层 → 第2层 → 第3层 → 第4层 → 第5层） ----------
+const G = {
+  "W": 2480,
+  "H": 2020,
+  "tierY": [
+    50,
+    355,
+    650,
+    960,
+    1330,
+    1650
+  ],
+  "tiers": [
+    [
+      "第0层",
+      "顶层统筹与",
+      "法定授权"
+    ],
+    [
+      "决策层",
+      "现任主要",
+      "机关负责人"
+    ],
+    [
+      "第2层",
+      "中央监管与",
+      "政策机构"
+    ],
+    [
+      "第3层",
+      "市场基础设施",
+      "与稳定支撑"
+    ],
+    [
+      "第4层",
+      "市场承接端"
+    ],
+    [
+      "第5层",
+      "政策工具与传导",
+      "（推演已单标）"
+    ]
+  ],
+  "specTiers": [
+    5
+  ],
+  "nodes": [
+    {
+      "id": "NPC",
+      "tier": 0,
+      "x": 465,
+      "kind": "top",
+      "tag": "NPC",
+      "title": "全国人民代表大会",
+      "lines": [
+        "国家立法机关，制定和修改金融相关法律",
+        "闭会期间由常委会决定任免人民银行行长、财政部长等",
+        "《中国人民银行法》《证券法》等的法定授权来源"
+      ],
+      "verified": [
+        [
+          "ok",
+          "中国政府网载明：国务院是最高国家权力机关的执行机关、最高国家行政机关",
+          "gov.cn/gwyzzjg/（检索 2026-12-03）"
+        ],
+        [
+          "ok",
+          "2023-07-25 主席令第八号：根据十四届全国人大常委会第四次会议决定，任命潘功胜为中国人民银行行长",
+          "gov.cn 主席令第八号"
+        ],
+        [
+          "ok",
+          "2023-10-24 主席令第十四号：根据十四届全国人大常委会第六次会议决定，任命蓝佛安为财政部部长",
+          "gov.cn 主席令第十四号"
+        ],
+        [
+          "ok",
+          "《中华人民共和国中国人民银行法》为人民银行职责与货币政策工具的基本法律依据",
+          "pbc.gov.cn 法规文本"
+        ]
+      ]
+    },
+    {
+      "id": "CFC",
+      "tier": 0,
+      "x": 1110,
+      "kind": "core",
+      "tag": "CFC · CORE",
+      "title": "中央金融委员会",
+      "lines": [
+        "党中央决策议事协调机构（2023年机构改革组建）",
+        "负责金融稳定和发展的顶层设计、统筹协调、整体推进、督促落实",
+        "办事机构为中央金融办，与中央金融工委合署办公；金融稳发委不再保留"
+      ],
+      "verified": [
+        [
+          "ok",
+          "《党和国家机构改革方案》：组建中央金融委员会，作为党中央决策议事协调机构，负责金融稳定和发展的顶层设计、统筹协调、整体推进、督促落实，研究审议金融领域重大政策、重大问题等",
+          "gov.cn/zhengce/2023-03/16/content_5747072.htm"
+        ],
+        [
+          "ok",
+          "同方案：设立中央金融委员会办公室，列入党中央机构序列；不再保留国务院金融稳定发展委员会及其办事机构，相关职责划入中央金融办",
+          "同上"
+        ],
+        [
+          "ok",
+          "同方案：组建中央金融工作委员会，作为党中央派出机关，统一领导金融系统党的工作，同中央金融办合署办公",
+          "同上"
+        ],
+        [
+          "ok",
+          "检索日未见官方发布的中央金融委员会现任主任名录。2023-11-20 新华社报道李强主持召开中央金融委员会会议，本图不以该次主持记录填写现任主任",
+          "gov.cn/yaowen/liebiao/202311/content_6916211.htm；编制说明"
+        ]
+      ]
+    },
+    {
+      "id": "STATE",
+      "tier": 0,
+      "x": 1755,
+      "kind": "top",
+      "tag": "STATE COUNCIL",
+      "title": "国务院",
+      "lines": [
+        "最高国家权力机关的执行机关，最高国家行政机关",
+        "现任总理李强；实行总理负责制",
+        "人民银行、财政部为组成部门；金融监管总局、证监会为直属机构"
+      ],
+      "verified": [
+        [
+          "ok",
+          "中国政府网组织机构页（检索 2026-12-03）载明上述法律地位，并列总理李强，副总理丁薛祥、何立峰、张国清、刘国中",
+          "gov.cn/gwyzzjg/"
+        ],
+        [
+          "ok",
+          "2023-03-11 主席令第一号：根据十四届全国人大一次会议决定，任命李强为国务院总理",
+          "gov.cn/guoqing/2023-03/11/content_5746047.htm"
+        ],
+        [
+          "ok",
+          "同页组织机构：中国人民银行、财政部为国务院组成部门；国家金融监督管理总局、中国证券监督管理委员会为国务院直属机构；国家外汇管理局由中国人民银行管理",
+          "gov.cn/gwyzzjg/"
+        ],
+        [
+          "ok",
+          "2026-11-27 李强主持召开国务院常务会议，研究持续深化资本市场投融资综合改革等工作",
+          "gov.cn/yaowen/liebiao/202611/content_7087445.htm"
+        ]
+      ]
+    },
+    {
+      "id": "HE",
+      "tier": 1,
+      "x": 250,
+      "kind": "person",
+      "tag": "VICE PREMIER",
+      "title": "何立峰",
+      "lines": [
+        "中共中央政治局委员、国务院副总理",
+        "2026-07-02 官方报道职务含中央金融工作委员会书记",
+        "本图不对其分管范围作未经官方文件核验的推断"
+      ],
+      "verified": [
+        [
+          "ok",
+          "2023-03-12 主席令第二号任命何立峰为国务院副总理；组织机构页（检索 2026-12-03）仍将其列为副总理",
+          "gov.cn 主席令第二号；gov.cn/gwyzzjg/"
+        ],
+        [
+          "ok",
+          "2026-10-20、2026-11-05 新华社稿称其为中共中央政治局委员、国务院副总理",
+          "gov.cn/yaowen/liebiao/202610/content_7083776.htm；202611/content_7085139.htm"
+        ],
+        [
+          "ok",
+          "2026-07-02 新华社稿：中共中央政治局委员、中央金融工作委员会书记何立峰出席金融系统党的建设工作会议并讲话",
+          "gov.cn/yaowen/liebiao/202607/content_7074119.htm"
+        ],
+        [
+          "ok",
+          "2025-12-12 新华社稿曾使用“中央金融委员会办公室主任”头衔。改革方案载明金融工委与金融办合署办公。2026年已打开的新华社稿多用副总理或工委书记头衔。本图不据此画出“分管一行一局一会”的行政领导边",
+          "gov.cn/yaowen/liebiao/202512/content_7051034.htm；改革方案"
+        ]
+      ]
+    },
+    {
+      "id": "PAN",
+      "tier": 1,
+      "x": 680,
+      "kind": "person",
+      "tag": "PBOC",
+      "title": "潘功胜",
+      "lines": [
+        "Pan Gongsheng，中国人民银行党委书记、行长",
+        "2023-07-25 由主席令第八号任命为行长",
+        "官网简历页在检索日仍称其现任上述职务"
+      ],
+      "verified": [
+        [
+          "ok",
+          "2023-07-25 主席令第八号：根据十四届全国人大常委会第四次会议决定，免去易纲的中国人民银行行长职务，任命潘功胜为中国人民银行行长",
+          "gov.cn/yaowen/liebiao/202307/content_6894261.htm"
+        ],
+        [
+          "ok",
+          "人民银行官网简历页（检索 2026-12-03）载明：现任中国人民银行党委书记、行长；同页列有 2026-12-03 的行长活动报道",
+          "pbc.gov.cn/hanglingdao/128697/128734/index.html"
+        ]
+      ]
+    },
+    {
+      "id": "DINGXQ",
+      "tier": 1,
+      "x": 1110,
+      "kind": "person",
+      "tag": "NFRA",
+      "title": "丁向群",
+      "lines": [
+        "Ding Xiangqun，国家金融监督管理总局党委书记、局长",
+        "国务院于 2026-05-31 任命其为局长",
+        "2026年10月官方会议报道仍使用上述职务"
+      ],
+      "verified": [
+        [
+          "ok",
+          "国务院公报：2026-05-31 任命丁向群（女）为国家金融监督管理总局局长",
+          "gov.cn/gongbao/2026/issue_12806/202606/content_7072467.html"
+        ],
+        [
+          "ok",
+          "中国政府网 2026-06-05 发布《国务院任免国家工作人员》，来源为人力资源社会保障部，载明同一任命",
+          "gov.cn/yaowen/liebiao/202606/content_7071218.htm"
+        ],
+        [
+          "ok",
+          "2026-10-19 至 20 日金融监管总局国际咨询委员会会议报道（信息来源：国家金融监督管理总局）称党委书记、局长丁向群出席会议",
+          "jrj.sh.gov.cn 2026-10-22 转载"
+        ],
+        [
+          "ok",
+          "2026-10-30 金融监管总局党委（扩大）会议由其主持，报道称党委书记、局长丁向群",
+          "金融时报；jrj.wuhan.gov.cn 2026-11-02 转载"
+        ]
+      ]
+    },
+    {
+      "id": "WU",
+      "tier": 1,
+      "x": 1540,
+      "kind": "person",
+      "tag": "CSRC",
+      "title": "吴清",
+      "lines": [
+        "Wu Qing，中国证券监督管理委员会主席、党委书记",
+        "国务院于 2024-02-07 任命其为主席",
+        "官网领导页在检索日仍称其现任；2026-11-27 仍主持党委会议"
+      ],
+      "verified": [
+        [
+          "ok",
+          "国务院公报：2024-02-07 任命吴清为中国证券监督管理委员会主席，免去易会满的主席职务",
+          "gov.cn/gongbao/2024/issue_11206/202403/content_6937894.html"
+        ],
+        [
+          "ok",
+          "证监会领导页（检索 2026-12-03）载明：现任中国证券监督管理委员会主席、党委书记",
+          "csrc.gov.cn/csrc/c106421/ldjj.shtml"
+        ],
+        [
+          "ok",
+          "2026-11-27 中国证监会党委书记、主席吴清主持召开党委（扩大）会议，传达学习当日国务院常务会议精神",
+          "csrc.gov.cn/csrc/c100028/c7673674/content.shtml"
+        ]
+      ]
+    },
+    {
+      "id": "LAN",
+      "tier": 1,
+      "x": 1870,
+      "kind": "person",
+      "tag": "MOF",
+      "title": "蓝佛安",
+      "lines": [
+        "Lan Fo'an，财政部部长",
+        "2023-10-24 由主席令第十四号任命",
+        "财政部官网 2026年11月新闻仍以其部长职务作报道"
+      ],
+      "verified": [
+        [
+          "ok",
+          "2023-10-24 主席令第十四号：根据十四届全国人大常委会第六次会议决定，免去刘昆的财政部部长职务，任命蓝佛安为财政部部长",
+          "gov.cn/yaowen/liebiao/202310/content_6911374.htm"
+        ],
+        [
+          "ok",
+          "财政部官网新闻（如 2026-11-26、2026-11-27）仍以财政部部长蓝佛安作职务报道（检索 2026-12-03）",
+          "mof.gov.cn 财政新闻"
+        ]
+      ]
+    },
+    {
+      "id": "PBOC",
+      "tier": 2,
+      "x": 250,
+      "kind": "core",
+      "tag": "PBOC · CORE",
+      "title": "中国人民银行",
+      "lines": [
+        "国务院组成部门，制定和执行货币政策",
+        "承担宏观审慎、支付清算、经理国库等法定职责",
+        "金控日常监管、金融消费者保护基本制度等职责已划出"
+      ],
+      "data": [
+        "行长潘功胜；副行长朱鹤新兼任外汇局局长"
+      ],
+      "verified": [
+        [
+          "ok",
+          "中国政府网组织机构页列中国人民银行为国务院组成部门（检索 2026-12-03）",
+          "gov.cn/gwyzzjg/"
+        ],
+        [
+          "ok",
+          "《中国人民银行法》规定人民银行在国务院领导下制定和执行货币政策，防范和化解金融风险，维护金融稳定",
+          "pbc.gov.cn 法规文本"
+        ],
+        [
+          "ok",
+          "2023年机构改革及中办、国办调整人民银行职责通知：不再保留金融稳发委及其办公室；将对金融控股公司等金融集团的日常监管职责、建立健全金融消费者保护基本制度职责划入金融监管总局",
+          "gov.cn/zhengce/202310/content_6908730.htm"
+        ],
+        [
+          "ok",
+          "官网行领导页（检索 2026-12-03）列朱鹤新为中国人民银行党委委员、副行长，国家外汇管理局党组书记、局长",
+          "pbc.gov.cn/hanglingdao/128697/index.html"
+        ]
+      ]
+    },
+    {
+      "id": "NFRA",
+      "tier": 2,
+      "x": 680,
+      "kind": "core",
+      "tag": "NFRA · CORE",
+      "title": "国家金融监督管理总局",
+      "lines": [
+        "国务院直属机构，正部级（2023年在银保监会基础上组建）",
+        "统一负责除证券业之外的金融业监管",
+        "划入原由人民银行承担的金控日常监管、消费者保护及证监会投资者保护等职责"
+      ],
+      "verified": [
+        [
+          "ok",
+          "《党和国家机构改革方案》：组建国家金融监督管理总局，作为国务院直属机构，统一负责除证券业之外的金融业监管；不再保留银保监会",
+          "gov.cn 改革方案 2023-03-16"
+        ],
+        [
+          "ok",
+          "《金融监管总局职能配置、内设机构和人员编制规定》：总局是国务院直属机构，为正部级；自 2023年10月29日起施行。2023-05-18 正式挂牌",
+          "gov.cn/zhengce/202311/content_6914736.htm；挂牌新闻"
+        ],
+        [
+          "ok",
+          "“三定”规定并明确：指导和监督地方金融监管相关业务工作，指导协调地方政府履行相关金融风险处置属地责任",
+          "同上三定规定"
+        ]
+      ]
+    },
+    {
+      "id": "CSRC",
+      "tier": 2,
+      "x": 1110,
+      "kind": "core",
+      "tag": "CSRC · CORE",
+      "title": "中国证监会",
+      "lines": [
+        "国务院直属机构（2023年由直属事业单位调整）",
+        "负责资本市场监管，并统一负责公司（企业）债券发行审核",
+        "落实《国务院关于加强监管防范风险推动资本市场高质量发展的若干意见》"
+      ],
+      "verified": [
+        [
+          "ok",
+          "2023年改革方案：证监会由国务院直属事业单位调整为国务院直属机构；划入国家发展改革委的企业债券发行审核职责，由证监会统一负责公司（企业）债券发行审核",
+          "gov.cn 改革方案"
+        ],
+        [
+          "ok",
+          "中国政府网组织机构页（检索 2026-12-03）仍列中国证券监督管理委员会为国务院直属机构",
+          "gov.cn/gwyzzjg/"
+        ],
+        [
+          "ok",
+          "国发〔2024〕10号（2024-04-04 印发，4月12日公布）对发行上市、持续监管、退市、交易监管、中长期资金入市和稳市机制等作出部署",
+          "gov.cn/zhengce/zhengceku/202404/content_6944878.htm"
+        ]
+      ]
+    },
+    {
+      "id": "SAFE",
+      "tier": 2,
+      "x": 1450,
+      "kind": "ministry",
+      "tag": "SAFE",
+      "title": "国家外汇管理局",
+      "lines": [
+        "国务院部委管理的国家局，由中国人民银行管理",
+        {
+          "t": "不是独立的中央银行，也不表示已与人民银行合并",
+          "red": true
+        },
+        "现任局长朱鹤新同时担任人民银行副行长"
+      ],
+      "verified": [
+        [
+          "ok",
+          "中国政府网组织机构页明确：国家外汇管理局（由中国人民银行管理）（检索 2026-12-03）",
+          "gov.cn/gwyzzjg/"
+        ],
+        [
+          "ok",
+          "2023年改革方案将人民银行、金融监管总局、证监会、外汇局及其分支机构、派出机构一并纳入金融管理部门工作人员统一规范管理，并未宣布外汇局与人民银行合并",
+          "gov.cn 改革方案"
+        ],
+        [
+          "ok",
+          "人民银行行领导页（检索 2026-12-03）列朱鹤新为党委委员、副行长，国家外汇管理局党组书记、局长",
+          "pbc.gov.cn 行领导"
+        ]
+      ]
+    },
+    {
+      "id": "MOF",
+      "tier": 2,
+      "x": 1790,
+      "kind": "ministry",
+      "tag": "MOF",
+      "title": "财政部",
+      "lines": [
+        "国务院组成部门，负责国家财政收支和预算管理等",
+        "按2018年三定规定管理全国社会保障基金理事会",
+        "2007年曾发行特别国债并将汇金股权作为对中投出资的一部分（汇金官网）"
+      ],
+      "verified": [
+        [
+          "ok",
+          "中国政府网组织机构页列财政部为国务院组成部门（检索 2026-12-03）",
+          "gov.cn/gwyzzjg/"
+        ],
+        [
+          "ok",
+          "《全国社会保障基金理事会职能配置、内设机构和人员编制规定》：社保基金会是财政部管理的事业单位，作为基金投资运营机构，不明确行政级别（2018-07-30 起施行）",
+          "gov.cn/zhengce/2018-09/11/content_5320992.htm"
+        ],
+        [
+          "ok",
+          "中央汇金官网：2007年9月，财政部发行特别国债，从中国人民银行购买中央汇金全部股权，并将上述股权作为对中投公司出资的一部分注入中投",
+          "huijin-inv.cn 公司简介（检索 2026-12-03）"
+        ]
+      ]
+    },
+    {
+      "id": "LOCAL",
+      "tier": 2,
+      "x": 2130,
+      "kind": "local",
+      "tag": "LOCAL",
+      "title": "地方金融监管",
+      "lines": [
+        "以中央金融管理部门地方派出机构为主",
+        "地方政府设立的金融监管机构专司监管职责",
+        "改革方案要求不再加挂金融工作局、金融办公室等牌子"
+      ],
+      "verified": [
+        [
+          "ok",
+          "2023年改革方案：建立以中央金融管理部门地方派出机构为主的地方金融监管体制，统筹优化派出机构设置和力量配备。地方政府设立的金融监管机构专司监管职责，不再加挂金融工作局、金融办公室等牌子",
+          "gov.cn 改革方案"
+        ],
+        [
+          "ok",
+          "金融监管总局“三定”规定：按照上述体制要求，指导和监督地方金融监管相关业务工作，指导协调地方政府履行相关金融风险处置属地责任",
+          "gov.cn 三定规定"
+        ]
+      ]
+    },
+    {
+      "id": "EXCH",
+      "tier": 3,
+      "x": 250,
+      "kind": "intermediary",
+      "tag": "EXCHANGES",
+      "title": "证券与期货交易所",
+      "lines": [
+        "上海、深圳、北京证券交易所及期货交易所（作为一类）",
+        "组织交易、一线监测并实施涨跌幅等风险控制",
+        "具体规则以各交易所现行规定为准"
+      ],
+      "verified": [
+        [
+          "ok",
+          "国发〔2024〕10号提出坚持主板、科创板、创业板和北交所错位发展，并部署加强交易监管、完善极端情形应对措施",
+          "国发〔2024〕10号"
+        ],
+        [
+          "ok",
+          "中国结算公司概况：为上海、深圳、北京证券交易所及全国股转系统上市或挂牌证券提供登记、清算和交收服务",
+          "chinaclear.cn 公司概况"
+        ],
+        [
+          "ok",
+          "中证金融官网列明的股东单位包括上交所、深交所、上期所、中国结算、中金所、大商所和郑商所",
+          "csf.com.cn 公司介绍"
+        ]
+      ]
+    },
+    {
+      "id": "CFETS",
+      "tier": 3,
+      "x": 530,
+      "kind": "intermediary",
+      "tag": "CFETS",
+      "title": "中国外汇交易中心",
+      "lines": [
+        "中国人民银行直属单位，银行间市场基础设施",
+        "为银行间外汇、货币、债券等市场提供交易平台",
+        "受权发布人民币汇率中间价、Shibor、DR、LPR 等"
+      ],
+      "verified": [
+        [
+          "ok",
+          "中国货币网“关于中心”：中国外汇交易中心（全国银行间同业拆借中心）是中国人民银行直属单位，为银行间外汇、货币、债券等现货及衍生产品提供发行、交易、交易后处理、信息、基准和数据等服务，并承担市场交易日常监测",
+          "chinamoney.com.cn/chinese/acfact/（检索 2026-12-03）"
+        ],
+        [
+          "ok",
+          "同页：受权发布人民币汇率中间价、人民币汇率指数、Shibor、DR、LPR、人民币参考汇率，为央行货币政策操作与传导等提供支持",
+          "同上"
+        ],
+        [
+          "ok",
+          "人民银行官网机构设置页将中国外汇交易中心（全国银行间同业拆借中心）列为所属单位（检索 2026-12-03）",
+          "pbc.gov.cn/rmyh/105226/105442/index.html"
+        ]
+      ]
+    },
+    {
+      "id": "CLEAR",
+      "tier": 3,
+      "x": 810,
+      "kind": "intermediary",
+      "tag": "CSDC · CCDC · SHCH",
+      "title": "登记结算与清算机构",
+      "lines": [
+        "中国结算：交易所市场证券登记结算，受证监会监管",
+        "中央结算、上海清算所：主要服务银行间市场",
+        "上海清算所表述为人民银行直接管理的系统重要性基础设施"
+      ],
+      "verified": [
+        [
+          "ok",
+          "中国结算：经国务院同意、证监会批准，2001-03-30 设立；业务受证监会监管；为沪深北交易所等提供登记清算交收，并承担中央对手方、中央登记和证券结算等职能",
+          "chinaclear.cn 公司概况"
+        ],
+        [
+          "ok",
+          "中央结算公司官网：主要承担债券中央证券托管（CSD）和证券结算（SSS）职能，提供债券发行、登记托管、交易结算等服务，并为公开市场操作、常备借贷便利、中期借贷便利等提供综合服务",
+          "ccdc.com.cn 金融基础设施建设"
+        ],
+        [
+          "ok",
+          "上海清算所官网：成立于 2009-11-28，表述为“中国人民银行直接管理的系统重要性金融基础设施”，是全国银行间市场合格中央对手方和总部设在上海的中央证券存管机构",
+          "shclearing.com.cn 公司简介"
+        ],
+        [
+          "ok",
+          "人民银行机构设置页将银行间市场清算所股份有限公司列为所属单位（检索 2026-12-03）",
+          "pbc.gov.cn 机构设置"
+        ]
+      ]
+    },
+    {
+      "id": "DIC",
+      "tier": 3,
+      "x": 1090,
+      "kind": "intermediary",
+      "tag": "DEPOSIT INSURANCE",
+      "title": "存款保险",
+      "lines": [
+        "依据《存款保险条例》，自 2015-05-01 起施行",
+        "最高偿付限额为人民币50万元，调整须报国务院批准后公布",
+        "人民银行机构设置页将存款保险基金管理有限责任公司列为所属单位"
+      ],
+      "data": [
+        "条例规定最高偿付限额 50 万元"
+      ],
+      "verified": [
+        [
+          "ok",
+          "《存款保险条例》（国务院令第660号）自 2015-05-01 起施行。投保机构向存款保险基金管理机构交纳保费；实行限额偿付，最高偿付限额为人民币50万元；调整由人民银行会同国务院有关部门提出，报国务院批准后公布",
+          "gov.cn/zhengce/zhengceku/2015-03/31/content_9562.htm"
+        ],
+        [
+          "ok",
+          "条例规定：存款保险基金管理机构由国务院决定，并可在符合法定情形时限额偿付、委托代偿或为收购承接提供支持",
+          "同上"
+        ],
+        [
+          "ok",
+          "人民银行官网机构设置页（检索 2026-12-03）在所属单位中列有存款保险基金管理有限责任公司",
+          "pbc.gov.cn/rmyh/105226/105442/index.html"
+        ],
+        [
+          "ok",
+          "检索日未见官方页宣布废止该条例或公布新的最高偿付限额，故节点只引用条例现行文本，不另写调整后的数字",
+          "编制说明"
+        ]
+      ]
+    },
+    {
+      "id": "CSF",
+      "tier": 3,
+      "x": 1370,
+      "kind": "intermediary",
+      "tag": "CSF",
+      "title": "中证金融",
+      "lines": [
+        "中国证券金融股份有限公司，2011-10-28 成立",
+        "经国务院同意、证监会批准，为融资融券提供转融通服务",
+        "股东包括中央汇金、沪深交易所、中国结算及部分期货交易所"
+      ],
+      "verified": [
+        [
+          "ok",
+          "中证金融官网：成立于 2011-10-28，经国务院同意、中国证监会批准设立，是境内从事转融通业务的金融机构，为证券公司融资融券业务提供配套服务",
+          "csf.com.cn/gywm/gsjs/"
+        ],
+        [
+          "ok",
+          "同页列明股东单位：中央汇金、上交所、深交所、上期所、中国结算、中金所、大商所和郑商所；经营范围包括转融资、转融券，以及运用市场化手段调节证券市场资金和证券供给等",
+          "同上"
+        ],
+        [
+          "ok",
+          "中央汇金官网截至 2025-12-31 的控股参股机构名单包括中国证券金融股份有限公司",
+          "huijin-inv.cn 公司简介（检索 2026-12-03）"
+        ]
+      ]
+    },
+    {
+      "id": "HUIJIN",
+      "tier": 3,
+      "x": 1650,
+      "kind": "core",
+      "tag": "HUIJIN · CORE",
+      "title": "中央汇金",
+      "lines": [
+        "国有独资公司，根据国务院授权对国有重点金融企业股权投资",
+        "不开展其他商业性经营活动，不干预控股机构日常经营",
+        "2026-11-27 国常会提出进一步优化其类“平准基金”功能（官方表述）"
+      ],
+      "verified": [
+        [
+          "ok",
+          "汇金官网：依据公司法由国家出资设立的国有独资公司；根据国务院授权对国有重点金融企业进行股权投资，以出资额为限代表国家依法行使出资人权利、履行出资人义务；不开展其他任何商业性经营活动，不干预其控股的国有重点金融企业的日常经营活动",
+          "huijin-inv.cn 公司简介（检索 2026-12-03）"
+        ],
+        [
+          "ok",
+          "同页：重要股东职责由国务院行使；董事会、监事会成员由国务院任命，对国务院负责。2007年9月其全部股权由财政部购入并作为对中投出资的一部分注入中投；中投根据国务院要求持有汇金股权，并实行严格隔离",
+          "同上"
+        ],
+        [
+          "ok",
+          "同页公布截至 2025-12-31 的控股参股机构名单，包括国家开发银行、工农中建等以及中证金融等，本图不把该名单写成“持有全部商业银行”或任何市值、ETF 规模",
+          "同上"
+        ],
+        [
+          "ok",
+          "2026-11-27 国务院常务会议：加力发挥“国家队”稳市作用，进一步优化中央汇金公司的类“平准基金”功能，提供充足流动性保障。这是官方会议表述，不是对当时持仓规模或操作金额的披露",
+          "gov.cn/yaowen/liebiao/202611/content_7087445.htm"
+        ]
+      ]
+    },
+    {
+      "id": "CIC",
+      "tier": 3,
+      "x": 1930,
+      "kind": "intermediary",
+      "tag": "CIC",
+      "title": "中投公司",
+      "lines": [
+        "2007-09-29 成立的主权财富基金",
+        "持有中央汇金股权；境外投资与汇金境内履职实行隔离",
+        "官网载明注册资本金为2000亿美元（检索日页面表述，不是净值）"
+      ],
+      "verified": [
+        [
+          "ok",
+          "中投官网：成立于 2007-09-29，依照公司法设立的主权财富基金，组建宗旨是实现国家外汇资金多元化投资；注册资本金为2000亿美元（检索 2026-12-03 页面仍如此表述）",
+          "china-inv.cn 关于中投"
+        ],
+        [
+          "ok",
+          "同页：中央汇金作为中投子公司，根据国务院授权对国有重点金融企业进行股权投资；中投国际、中投海外的境外业务与汇金境内业务实行严格的“防火墙”",
+          "同上"
+        ],
+        [
+          "ok",
+          "汇金官网亦写明：中投公司根据国务院要求持有中央汇金公司股权，中投开展投资业务与汇金代表国家行使股东职能的行为之间有严格隔离",
+          "huijin-inv.cn 公司简介"
+        ]
+      ]
+    },
+    {
+      "id": "BANKS",
+      "tier": 4,
+      "x": 250,
+      "kind": "outcome",
+      "tag": "BANKS",
+      "title": "银行与开发性、政策性银行",
+      "lines": [
+        "商业银行、开发性与政策性银行（作为一类）",
+        "机构监管由金融监管总局依法实施",
+        "同时是货币政策、再贷款和存款保险的主要承接主体"
+      ],
+      "verified": [
+        [
+          "ok",
+          "金融监管总局依法对银行业机构实行准入、公司治理、风险管理和现场及非现场监管等（“三定”规定）",
+          "gov.cn 三定规定"
+        ],
+        [
+          "ok",
+          "汇金官网截至 2025-12-31 的名单包括国家开发银行、工农中建等，但不包括全部银行；本图只把银行作为制度类别，不把汇金画成全行业控股平台",
+          "huijin-inv.cn 公司简介"
+        ],
+        [
+          "ok",
+          "《存款保险条例》适用于在境内设立的商业银行、农村合作银行、农村信用合作社等吸收存款的银行业金融机构",
+          "存款保险条例"
+        ]
+      ]
+    },
+    {
+      "id": "INS",
+      "tier": 4,
+      "x": 530,
+      "kind": "outcome",
+      "tag": "INSURERS",
+      "title": "保险公司",
+      "lines": [
+        "保险公司及保险集团（作为一类）",
+        "由金融监管总局依法实施审慎与行为监管",
+        "符合条件的机构可参与互换便利（以公告条件为准）"
+      ],
+      "verified": [
+        [
+          "ok",
+          "金融监管总局“三定”规定：依法对保险业机构实行监督管理",
+          "gov.cn 三定规定"
+        ],
+        [
+          "ok",
+          "人民银行公开市场业务公告〔2024〕第6号创设证券、基金、保险公司互换便利，支持符合条件的证券、基金、保险公司以合格资产抵押换入高等级流动性资产",
+          "pbc.gov.cn 公告〔2024〕第6号"
+        ]
+      ]
+    },
+    {
+      "id": "BROKERS",
+      "tier": 4,
+      "x": 810,
+      "kind": "outcome",
+      "tag": "SECURITIES · FUNDS",
+      "title": "证券公司与基金公司",
+      "lines": [
+        "证券公司、公募基金等证券业机构（作为一类）",
+        "由证监会依法监管；可参与转融通",
+        "符合条件的机构可参与互换便利（以公告条件为准）"
+      ],
+      "verified": [
+        [
+          "ok",
+          "证监会负责资本市场和证券基金期货行业监管；改革方案将其调整为国务院直属机构并强化资本市场监管职责",
+          "改革方案；证监会职责"
+        ],
+        [
+          "ok",
+          "中证金融为证券公司融资融券业务提供转融资、转融券服务",
+          "csf.com.cn 公司介绍"
+        ],
+        [
+          "ok",
+          "互换便利公告明确参与机构类型包括符合条件的证券、基金、保险公司",
+          "pbc.gov.cn 公告〔2024〕第6号"
+        ]
+      ]
+    },
+    {
+      "id": "ISSUERS",
+      "tier": 4,
+      "x": 1090,
+      "kind": "outcome",
+      "tag": "LISTED COS.",
+      "title": "上市公司",
+      "lines": [
+        "上市公司及主要股东（作为一类）",
+        "发行上市、持续监管、分红回购和退市受证监会及交易所规则约束",
+        "股票回购增持再贷款的政策支持对象（以通知条件为准）"
+      ],
+      "verified": [
+        [
+          "ok",
+          "国发〔2024〕10号对严把发行上市准入、严格上市公司持续监管、强化分红回购、加大退市监管等作出部署",
+          "国发〔2024〕10号"
+        ],
+        [
+          "ok",
+          "《关于设立股票回购增持再贷款有关事宜的通知》（2024-10-17）：引导金融机构向上市公司和主要股东提供贷款，分别支持回购和增持，贷款资金专款专用、封闭运行",
+          "gov.cn/zhengce/zhengceku/202410/content_6981220.htm"
+        ]
+      ]
+    },
+    {
+      "id": "IBMKT",
+      "tier": 4,
+      "x": 1370,
+      "kind": "outcome",
+      "tag": "INTERBANK",
+      "title": "银行间债券与货币市场",
+      "lines": [
+        "银行间债券、货币与相关衍生品市场（作为一类）",
+        "交易、登记托管和清算分由交易中心、中央结算、上海清算所等承担",
+        "是公开市场操作等货币政策工具的重要传导场所"
+      ],
+      "verified": [
+        [
+          "ok",
+          "外汇交易中心为银行间货币、债券等市场提供交易平台并承担日常监测",
+          "chinamoney.com.cn 关于中心"
+        ],
+        [
+          "ok",
+          "中央结算公司为债券市场提供登记托管结算等服务，并为公开市场操作、常备借贷便利、中期借贷便利等提供综合服务",
+          "ccdc.com.cn"
+        ],
+        [
+          "ok",
+          "上海清算所为银行间市场合格中央对手方及中央证券存管机构",
+          "shclearing.com.cn 公司简介"
+        ]
+      ]
+    },
+    {
+      "id": "FXCAP",
+      "tier": 4,
+      "x": 1650,
+      "kind": "outcome",
+      "tag": "FX · CROSS-BORDER",
+      "title": "外汇与跨境资金",
+      "lines": [
+        "外汇市场与跨境资金流动（作为一类）",
+        "由国家外汇管理局依法管理",
+        "银行间外汇交易由外汇交易中心提供平台"
+      ],
+      "verified": [
+        [
+          "ok",
+          "国家外汇管理局是由中国人民银行管理的国家局，依法履行外汇管理职责",
+          "gov.cn/gwyzzjg/"
+        ],
+        [
+          "ok",
+          "外汇交易中心为银行间外汇市场提供交易平台，并受权发布人民币汇率中间价等基准",
+          "chinamoney.com.cn 关于中心"
+        ]
+      ]
+    },
+    {
+      "id": "PENSIONS",
+      "tier": 4,
+      "x": 1930,
+      "kind": "outcome",
+      "tag": "PENSIONS · SSF",
+      "title": "社保基金与养老金",
+      "lines": [
+        "全国社会保障基金、基本养老保险基金、企业年金等（作为一类）",
+        "社保基金会是财政部管理的事业单位，不明确行政级别",
+        "新“国九条”提出完善社保基金、基本养老保险基金投资政策"
+      ],
+      "verified": [
+        [
+          "ok",
+          "2018年三定规定：全国社会保障基金理事会是财政部管理的事业单位；职责包括管理运营全国社保基金，受国务院委托集中持有管理划转的中央企业国有股权，并经国务院批准受托管理基本养老保险基金投资运营",
+          "gov.cn/zhengce/2018-09/11/content_5320992.htm"
+        ],
+        [
+          "ok",
+          "国发〔2024〕10号：完善全国社会保障基金、基本养老保险基金投资政策；提升企业年金、个人养老金投资灵活度",
+          "国发〔2024〕10号"
+        ]
+      ]
+    },
+    {
+      "id": "TOOL_MP",
+      "tier": 5,
+      "x": 250,
+      "kind": "intermediary",
+      "tag": "STANDING TOOLS",
+      "title": "存款准备金、再贷款与常备便利",
+      "lines": [
+        "存款准备金、再贷款、常备借贷便利、公开市场操作等",
+        "属于《中国人民银行法》授权或央行公开说明的常设工具",
+        "本图不写入未经检索日官方页核对的利率或准备金率数字"
+      ],
+      "verified": [
+        [
+          "ok",
+          "《中国人民银行法》授权人民银行要求银行业金融机构交存存款准备金，并向商业银行提供贷款等",
+          "pbc.gov.cn 法规文本"
+        ],
+        [
+          "ok",
+          "人民银行政策工具说明中，常备借贷便利（SLF）为正常流动性供给渠道，向符合条件的金融机构提供期限较短、需合格抵押品的流动性支持",
+          "pbc.gov.cn 货币政策司相关说明"
+        ],
+        [
+          "ok",
+          "中央结算公司称其为公开市场操作、常备借贷便利、中期借贷便利等提供综合服务，说明这些工具属于公开的常规操作框架",
+          "ccdc.com.cn"
+        ],
+        [
+          "ok",
+          "本节点只描述工具的法定或官方定位，不把某一时点的准备金率、政策利率或操作规模写成现行数字，因检索日未逐项打开最新官方报价页",
+          "编制说明"
+        ]
+      ]
+    },
+    {
+      "id": "TOOL_CM",
+      "tier": 5,
+      "x": 530,
+      "kind": "intermediary",
+      "tag": "SFISF · RELENDING",
+      "title": "两项资本市场货币政策工具",
+      "lines": [
+        "2024年10月创设互换便利与股票回购增持再贷款",
+        "2025-05-07 人民银行公告将两项工具总额度8000亿元合并使用",
+        "2026-11-27 证监会传达国常会精神时仍要求“用好用足”；不把即时投放规模写成既成事实"
+      ],
+      "data": [
+        "官方合并额度 8000 亿元（2025-05-07 公告）"
+      ],
+      "verified": [
+        [
+          "ok",
+          "人民银行公开市场业务公告〔2024〕第6号（2024-10-10）：创设证券、基金、保险公司互换便利（SFISF），支持符合条件的机构以债券、股票ETF、沪深300成分股等为抵押，换入国债、央行票据等；首期操作规模5000亿元，视情可进一步扩大；即日起接受申报",
+          "pbc.gov.cn 公告〔2024〕第6号"
+        ],
+        [
+          "ok",
+          "人民银行 2024-10-18 新闻稿及三部门通知：设立股票回购增持再贷款，引导金融机构支持上市公司回购和主要股东增持；首期额度3000亿元，年利率1.75%，期限1年、可视情况展期；21家全国性金融机构按贷款本金100%申请再贷款",
+          "pbc.gov.cn 新闻稿；gov.cn 通知全文"
+        ],
+        [
+          "ok",
+          "人民银行 2025-05-07 公告：为提升便利性和灵活性，即日起将两项工具总额度8000亿元合并使用。该页在检索日仍可打开",
+          "pbc.gov.cn/goutongjiaoliu/113456/113469/2025092212554635068/index.html"
+        ],
+        [
+          "ok",
+          "2026-11-27 证监会党委会议传达国常会精神，要求用好用足两项结构性货币政策工具。本图据此确认工具在检索日前仍被作为官方政策工具提及，但不把当时申请或投放金额写成硬数据",
+          "csrc.gov.cn 2026-11-27 报道"
+        ]
+      ]
+    },
+    {
+      "id": "TOOL_DIC",
+      "tier": 5,
+      "x": 810,
+      "kind": "intermediary",
+      "tag": "DEPOSIT INSURANCE",
+      "title": "存款保险偿付与风险处置",
+      "lines": [
+        "《存款保险条例》授权限额偿付、早期纠正和风险处置",
+        "最高偿付限额人民币50万元（条例规定）",
+        "须符合条例列明的情形，不是自动动用的日常流动性工具"
+      ],
+      "data": [
+        "条例规定最高偿付限额 50 万元"
+      ],
+      "verified": [
+        [
+          "ok",
+          "条例第五条：实行限额偿付，最高偿付限额为人民币50万元",
+          "《存款保险条例》"
+        ],
+        [
+          "ok",
+          "条例第十八条、第十九条列明基金使用方式及存款人可要求偿付的法定情形，并规定在符合情形之日起7个工作日内足额偿付",
+          "同上"
+        ],
+        [
+          "ok",
+          "本节点描述法律授权，不声称检索日正在对特定机构动用存款保险基金",
+          "编制说明"
+        ]
+      ]
+    },
+    {
+      "id": "TOOL_MKT",
+      "tier": 5,
+      "x": 1090,
+      "kind": "intermediary",
+      "tag": "MARKET STABILITY",
+      "title": "交易监管与稳市机制",
+      "lines": [
+        "新“国九条”提出加强战略性力量储备和稳定机制建设",
+        "2026-11-27 国常会部署完善资本市场稳市机制，并要求优化汇金类“平准基金”功能",
+        "涨跌幅限制等以交易所现行规则为准；2016年指数熔断已停用，不作为现行机制"
+      ],
+      "verified": [
+        [
+          "ok",
+          "国发〔2024〕10号第六部分：加强战略性力量储备和稳定机制建设；完善对异常交易、操纵市场的监管标准；完善极端情形的应对措施",
+          "国发〔2024〕10号"
+        ],
+        [
+          "ok",
+          "2026-11-27 国务院常务会议：坚持逆周期调节和改革攻坚两手抓，持续完善资本市场稳市机制；加力发挥“国家队”稳市作用，进一步优化中央汇金公司的类“平准基金”功能，提供充足流动性保障",
+          "gov.cn 国常会报道"
+        ],
+        [
+          "ok",
+          "2016年初试行的指数熔断机制其后已停用。本图不把它画成现行市场范围熔断安排，也不在未打开现行交易所规则全文的情况下填写具体涨跌幅百分比",
+          "编制说明"
+        ]
+      ]
+    },
+    {
+      "id": "MAP_CREDIT",
+      "tier": 5,
+      "x": 1370,
+      "kind": "spec",
+      "tag": "作者推演",
+      "num": "01",
+      "title": "银行信贷与流动性传导",
+      "lines": [
+        "准备金、再贷款和常备便利影响银行负债成本与信贷条件",
+        "存款保险提供挤兑缓冲，但不等于日常资金供给",
+        "作者推演，非官方表述——非收益或规模预测"
+      ],
+      "verified": [
+        [
+          "approx",
+          "作者对货币政策工具、存款保险向银行信贷和流动性条件传导的示意映射，非官方表述，不构成投资、监管或法律建议",
+          "—"
+        ]
+      ]
+    },
+    {
+      "id": "MAP_BOND",
+      "tier": 5,
+      "x": 1650,
+      "kind": "spec",
+      "tag": "作者推演",
+      "num": "02",
+      "title": "债券市场与利率传导",
+      "lines": [
+        "公开市场操作和利率走廊经由银行间市场影响短端利率",
+        "登记结算和国债发行托管是政策落地的市场公用条件",
+        "作者推演，非官方表述——不预测收益率走势"
+      ],
+      "verified": [
+        [
+          "approx",
+          "作者对货币政策操作经银行间债券与货币市场传导的示意映射，非官方表述，不构成投资或监管建议",
+          "—"
+        ]
+      ]
+    },
+    {
+      "id": "MAP_EQ",
+      "tier": 5,
+      "x": 1930,
+      "kind": "spec",
+      "tag": "作者推演",
+      "num": "03",
+      "title": "资本市场功能与风险资产",
+      "lines": [
+        "两项工具、交易监管和汇金的官方稳市职责影响市场功能",
+        "中长期资金政策改变的是制度条件，不是单边收益承诺",
+        "作者推演，非官方表述——不含选股或点位判断"
+      ],
+      "verified": [
+        [
+          "approx",
+          "作者对资本市场稳市工具、监管安排与市场功能之间关系的示意映射，非官方表述，不构成投资建议，也不把“国家队”规模写成事实",
+          "—"
+        ]
+      ]
+    },
+    {
+      "id": "MAP_FX",
+      "tier": 5,
+      "x": 2210,
+      "kind": "spec",
+      "tag": "作者推演",
+      "num": "04",
+      "title": "汇率与跨境资本",
+      "lines": [
+        "外汇管理、中间价发布和跨境资金规则影响外部约束",
+        "与国内利率、流动性条件相互联系，但不是简单一一对应",
+        "作者推演，非官方表述——不预测汇率水平"
+      ],
+      "verified": [
+        [
+          "approx",
+          "作者对外汇管理、银行间外汇市场与跨境资金条件的示意映射，非官方表述，不构成投资或监管建议",
+          "—"
+        ]
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "f": "NPC",
+      "t": "STATE",
+      "l": "最高国家权力机关的执行机关",
+      "ty": "top",
+      "s": "b@0.85",
+      "e": "t@0.35",
+      "via": [
+        [
+          "v",
+          215
+        ],
+        [
+          "h",
+          1755
+        ]
+      ],
+      "lx": 1180,
+      "ly": 228
+    },
+    {
+      "f": "NPC",
+      "t": "PBOC",
+      "l": "中国人民银行法授权",
+      "ty": "top",
+      "s": "b@0.12",
+      "e": "t@0.35",
+      "via": [
+        [
+          "v",
+          235
+        ],
+        [
+          "h",
+          250
+        ]
+      ],
+      "lx": 300,
+      "ly": 252
+    },
+    {
+      "f": "NPC",
+      "t": "PAN",
+      "l": "常委会决定任免行长",
+      "ty": "admin",
+      "s": "b@0.28",
+      "e": "t@0.7",
+      "via": [
+        [
+          "v",
+          255
+        ],
+        [
+          "h",
+          680
+        ]
+      ],
+      "lx": 520,
+      "ly": 268
+    },
+    {
+      "f": "NPC",
+      "t": "LAN",
+      "l": "常委会决定任免部长",
+      "ty": "admin",
+      "s": "b@0.45",
+      "e": "t@0.55",
+      "via": [
+        [
+          "v",
+          248
+        ],
+        [
+          "h",
+          1870
+        ]
+      ],
+      "lx": 900,
+      "ly": 260
+    },
+    {
+      "f": "CFC",
+      "t": "PBOC",
+      "l": "统筹协调、督促落实（非行政隶属）",
+      "ty": "top",
+      "s": "b@0.15",
+      "e": "t@0.7",
+      "via": [
+        [
+          "v",
+          290
+        ],
+        [
+          "h",
+          250
+        ]
+      ],
+      "lx": 700,
+      "ly": 305
+    },
+    {
+      "f": "CFC",
+      "t": "NFRA",
+      "l": "统筹协调、督促落实（非行政隶属）",
+      "ty": "top",
+      "s": "b@0.35",
+      "e": "t@0.5",
+      "via": [
+        [
+          "v",
+          272
+        ],
+        [
+          "h",
+          680
+        ]
+      ],
+      "lx": 860,
+      "ly": 285
+    },
+    {
+      "f": "CFC",
+      "t": "CSRC",
+      "l": "统筹协调、督促落实（非行政隶属）",
+      "ty": "top",
+      "s": "b@0.55",
+      "e": "t@0.5",
+      "lt": 0.55
+    },
+    {
+      "f": "STATE",
+      "t": "HE",
+      "l": "国务院副总理",
+      "ty": "admin",
+      "s": "b@0.08",
+      "e": "t@0.6",
+      "via": [
+        [
+          "v",
+          300
+        ],
+        [
+          "h",
+          250
+        ]
+      ],
+      "lx": 1320,
+      "ly": 318
+    },
+    {
+      "f": "STATE",
+      "t": "PBOC",
+      "l": "国务院组成部门",
+      "ty": "admin",
+      "s": "b@0.12",
+      "e": "t@0.85",
+      "via": [
+        [
+          "v",
+          620
+        ],
+        [
+          "h",
+          250
+        ]
+      ],
+      "lx": 1480,
+      "ly": 600
+    },
+    {
+      "f": "STATE",
+      "t": "NFRA",
+      "l": "国务院直属机构",
+      "ty": "admin",
+      "s": "b@0.28",
+      "e": "t@0.8",
+      "via": [
+        [
+          "v",
+          630
+        ],
+        [
+          "h",
+          680
+        ]
+      ],
+      "lx": 1600,
+      "ly": 612
+    },
+    {
+      "f": "STATE",
+      "t": "CSRC",
+      "l": "国务院直属机构",
+      "ty": "admin",
+      "s": "b@0.45",
+      "e": "t@0.75",
+      "via": [
+        [
+          "v",
+          640
+        ],
+        [
+          "h",
+          1110
+        ]
+      ],
+      "lx": 1500,
+      "ly": 628
+    },
+    {
+      "f": "STATE",
+      "t": "MOF",
+      "l": "国务院组成部门",
+      "ty": "admin",
+      "s": "b@0.7",
+      "e": "t@0.5",
+      "via": [
+        [
+          "v",
+          300
+        ],
+        [
+          "h",
+          1790
+        ]
+      ],
+      "lx": 1780,
+      "ly": 318
+    },
+    {
+      "f": "STATE",
+      "t": "HUIJIN",
+      "l": "行使重要股东职责并任命董事",
+      "ty": "equity",
+      "s": "b@0.9",
+      "e": "t@0.85",
+      "via": [
+        [
+          "v",
+          930
+        ],
+        [
+          "h",
+          1650
+        ]
+      ],
+      "lx": 2000,
+      "ly": 900
+    },
+    {
+      "f": "PAN",
+      "t": "PBOC",
+      "l": "党委书记、行长",
+      "ty": "admin",
+      "s": "b@0.25",
+      "e": "t@0.7",
+      "via": [
+        [
+          "v",
+          620
+        ],
+        [
+          "h",
+          250
+        ]
+      ],
+      "lx": 430,
+      "ly": 630
+    },
+    {
+      "f": "DINGXQ",
+      "t": "NFRA",
+      "l": "党委书记、局长",
+      "ty": "admin",
+      "s": "b@0.3",
+      "e": "t@0.7",
+      "via": [
+        [
+          "v",
+          620
+        ],
+        [
+          "h",
+          680
+        ]
+      ],
+      "lx": 860,
+      "ly": 630
+    },
+    {
+      "f": "WU",
+      "t": "CSRC",
+      "l": "党委书记、主席",
+      "ty": "admin",
+      "s": "b@0.25",
+      "e": "t@0.7",
+      "via": [
+        [
+          "v",
+          620
+        ],
+        [
+          "h",
+          1110
+        ]
+      ],
+      "lx": 1290,
+      "ly": 630
+    },
+    {
+      "f": "LAN",
+      "t": "MOF",
+      "l": "领导财政部",
+      "ty": "admin",
+      "lt": 0.5
+    },
+    {
+      "f": "PBOC",
+      "t": "SAFE",
+      "l": "管理（非合并、非独立央行）",
+      "ty": "admin",
+      "s": "b@0.85",
+      "e": "t@0.2",
+      "via": [
+        [
+          "v",
+          905
+        ],
+        [
+          "h",
+          1450
+        ]
+      ],
+      "lx": 980,
+      "ly": 918
+    },
+    {
+      "f": "PBOC",
+      "t": "CFETS",
+      "l": "直属单位",
+      "ty": "entrust",
+      "s": "b@0.45",
+      "e": "t@0.3",
+      "via": [
+        [
+          "v",
+          940
+        ],
+        [
+          "h",
+          530
+        ]
+      ],
+      "lx": 400,
+      "ly": 948
+    },
+    {
+      "f": "PBOC",
+      "t": "DIC",
+      "l": "机构设置列为所属单位",
+      "ty": "admin",
+      "s": "b@0.6",
+      "e": "t@0.25",
+      "via": [
+        [
+          "v",
+          930
+        ],
+        [
+          "h",
+          1090
+        ]
+      ],
+      "lx": 720,
+      "ly": 938
+    },
+    {
+      "f": "PBOC",
+      "t": "BANKS",
+      "l": "货币政策与宏观审慎等（机构日常监管已划出）",
+      "ty": "regulate",
+      "s": "b@0.2",
+      "e": "t@0.3",
+      "via": [
+        [
+          "v",
+          1288
+        ],
+        [
+          "h",
+          250
+        ]
+      ],
+      "lx": 200,
+      "ly": 1298
+    },
+    {
+      "f": "PBOC",
+      "t": "TOOL_MP",
+      "l": "法定或常设货币政策工具",
+      "ty": "fund",
+      "s": "b@0.15",
+      "e": "t@0.4",
+      "via": [
+        [
+          "v",
+          1610
+        ],
+        [
+          "h",
+          250
+        ]
+      ],
+      "lx": 200,
+      "ly": 1618
+    },
+    {
+      "f": "PBOC",
+      "t": "TOOL_CM",
+      "l": "创设并实施两项工具",
+      "ty": "fund",
+      "s": "b@0.35",
+      "e": "t@0.2",
+      "via": [
+        [
+          "v",
+          1620
+        ],
+        [
+          "h",
+          530
+        ]
+      ],
+      "lx": 420,
+      "ly": 1628
+    },
+    {
+      "f": "NFRA",
+      "t": "BANKS",
+      "l": "银行业等机构监管",
+      "ty": "regulate",
+      "s": "b@0.2",
+      "e": "t@0.65",
+      "via": [
+        [
+          "v",
+          1280
+        ],
+        [
+          "h",
+          250
+        ]
+      ],
+      "lx": 500,
+      "ly": 1288
+    },
+    {
+      "f": "NFRA",
+      "t": "INS",
+      "l": "保险业监管",
+      "ty": "regulate",
+      "lt": 0.5
+    },
+    {
+      "f": "NFRA",
+      "t": "LOCAL",
+      "l": "指导监督地方金融监管相关业务",
+      "ty": "regulate",
+      "s": "b@0.85",
+      "e": "t@0.5",
+      "via": [
+        [
+          "v",
+          905
+        ],
+        [
+          "h",
+          2130
+        ]
+      ],
+      "lx": 1500,
+      "ly": 918
+    },
+    {
+      "f": "CSRC",
+      "t": "BROKERS",
+      "l": "证券基金期货监管",
+      "ty": "regulate",
+      "s": "b@0.3",
+      "e": "t@0.5",
+      "via": [
+        [
+          "v",
+          1288
+        ],
+        [
+          "h",
+          810
+        ]
+      ],
+      "lx": 980,
+      "ly": 1296
+    },
+    {
+      "f": "CSRC",
+      "t": "ISSUERS",
+      "l": "发行上市与持续监管",
+      "ty": "regulate",
+      "lt": 0.5
+    },
+    {
+      "f": "CSRC",
+      "t": "EXCH",
+      "l": "监督证券期货交易所",
+      "ty": "regulate",
+      "s": "b@0.15",
+      "e": "t@0.7",
+      "via": [
+        [
+          "v",
+          940
+        ],
+        [
+          "h",
+          250
+        ]
+      ],
+      "lx": 620,
+      "ly": 948
+    },
+    {
+      "f": "CSRC",
+      "t": "CSF",
+      "l": "批准设立并监管",
+      "ty": "regulate",
+      "s": "b@0.7",
+      "e": "t@0.4",
+      "via": [
+        [
+          "v",
+          940
+        ],
+        [
+          "h",
+          1370
+        ]
+      ],
+      "lx": 1260,
+      "ly": 948
+    },
+    {
+      "f": "CSRC",
+      "t": "TOOL_MKT",
+      "l": "交易监管与稳市机制",
+      "ty": "regulate",
+      "s": "b@0.55",
+      "e": "t@0.5",
+      "via": [
+        [
+          "v",
+          1610
+        ],
+        [
+          "h",
+          1090
+        ]
+      ],
+      "lx": 1120,
+      "ly": 1618
+    },
+    {
+      "f": "SAFE",
+      "t": "FXCAP",
+      "l": "外汇管理",
+      "ty": "regulate",
+      "lt": 0.5
+    },
+    {
+      "f": "MOF",
+      "t": "PENSIONS",
+      "l": "管理全国社保基金会",
+      "ty": "entrust",
+      "lt": 0.5
+    },
+    {
+      "f": "CIC",
+      "t": "HUIJIN",
+      "l": "持有汇金股权（业务隔离）",
+      "ty": "equity",
+      "s": "l@0.5",
+      "e": "r@0.5",
+      "lt": 0.5
+    },
+    {
+      "f": "HUIJIN",
+      "t": "BANKS",
+      "l": "对名单所列部分机构履行出资人职责",
+      "ty": "equity",
+      "s": "b@0.15",
+      "e": "t@0.8",
+      "via": [
+        [
+          "v",
+          1280
+        ],
+        [
+          "h",
+          250
+        ]
+      ],
+      "lx": 980,
+      "ly": 1272
+    },
+    {
+      "f": "HUIJIN",
+      "t": "CSF",
+      "l": "控股参股机构包括中证金融",
+      "ty": "equity",
+      "s": "l@0.45",
+      "e": "r@0.45",
+      "lt": 0.5
+    },
+    {
+      "f": "HUIJIN",
+      "t": "TOOL_MKT",
+      "l": "国常会部署优化其类“平准基金”功能",
+      "ty": "top",
+      "s": "b@0.55",
+      "e": "t@0.75",
+      "via": [
+        [
+          "v",
+          1610
+        ],
+        [
+          "h",
+          1090
+        ]
+      ],
+      "lx": 1420,
+      "ly": 1605
+    },
+    {
+      "f": "CSF",
+      "t": "BROKERS",
+      "l": "转融通配套服务",
+      "ty": "fund",
+      "lt": 0.5
+    },
+    {
+      "f": "CFETS",
+      "t": "IBMKT",
+      "l": "银行间本币市场平台",
+      "ty": "entrust",
+      "s": "b@0.6",
+      "e": "t@0.3",
+      "via": [
+        [
+          "v",
+          1288
+        ],
+        [
+          "h",
+          1370
+        ]
+      ],
+      "lx": 700,
+      "ly": 1296
+    },
+    {
+      "f": "CFETS",
+      "t": "FXCAP",
+      "l": "银行间外汇市场平台",
+      "ty": "entrust",
+      "s": "b@0.8",
+      "e": "t@0.25",
+      "via": [
+        [
+          "v",
+          1296
+        ],
+        [
+          "h",
+          1650
+        ]
+      ],
+      "lx": 1500,
+      "ly": 1304
+    },
+    {
+      "f": "CLEAR",
+      "t": "IBMKT",
+      "l": "债券登记托管结算",
+      "ty": "entrust",
+      "lt": 0.5
+    },
+    {
+      "f": "CLEAR",
+      "t": "EXCH",
+      "l": "交易所市场证券登记结算",
+      "ty": "entrust",
+      "s": "l@0.4",
+      "e": "r@0.55",
+      "lt": 0.5
+    },
+    {
+      "f": "EXCH",
+      "t": "ISSUERS",
+      "l": "组织交易与市场服务",
+      "ty": "entrust",
+      "s": "b@0.7",
+      "e": "t@0.2",
+      "via": [
+        [
+          "v",
+          1288
+        ],
+        [
+          "h",
+          1090
+        ]
+      ],
+      "lx": 720,
+      "ly": 1280
+    },
+    {
+      "f": "DIC",
+      "t": "BANKS",
+      "l": "依法限额偿付被保险存款",
+      "ty": "fund",
+      "s": "b@0.2",
+      "e": "t@0.75",
+      "via": [
+        [
+          "v",
+          1280
+        ],
+        [
+          "h",
+          250
+        ]
+      ],
+      "lx": 620,
+      "ly": 1272
+    },
+    {
+      "f": "DIC",
+      "t": "TOOL_DIC",
+      "l": "条例授权的偿付与处置",
+      "ty": "fund",
+      "s": "b@0.45",
+      "e": "t@0.5",
+      "via": [
+        [
+          "v",
+          1610
+        ],
+        [
+          "h",
+          810
+        ]
+      ],
+      "lx": 960,
+      "ly": 1618
+    },
+    {
+      "f": "TOOL_MP",
+      "t": "MAP_CREDIT",
+      "l": "政策传导映射（推演）",
+      "ty": "map",
+      "s": "r@0.5",
+      "e": "l@0.4",
+      "via": [
+        [
+          "h",
+          1370
+        ]
+      ],
+      "lx": 900,
+      "ly": 1720
+    },
+    {
+      "f": "TOOL_MP",
+      "t": "MAP_BOND",
+      "l": "政策传导映射（推演）",
+      "ty": "map",
+      "s": "b@0.7",
+      "e": "t@0.3",
+      "via": [
+        [
+          "v",
+          1920
+        ],
+        [
+          "h",
+          1650
+        ]
+      ],
+      "lx": 1100,
+      "ly": 1932
+    },
+    {
+      "f": "TOOL_CM",
+      "t": "MAP_EQ",
+      "l": "政策传导映射（推演）",
+      "ty": "map",
+      "s": "r@0.55",
+      "e": "l@0.4",
+      "via": [
+        [
+          "h",
+          1930
+        ]
+      ],
+      "lx": 1300,
+      "ly": 1740
+    },
+    {
+      "f": "TOOL_DIC",
+      "t": "MAP_CREDIT",
+      "l": "政策传导映射（推演）",
+      "ty": "map",
+      "s": "r@0.45",
+      "e": "l@0.55",
+      "lt": 0.5
+    },
+    {
+      "f": "TOOL_MKT",
+      "t": "MAP_EQ",
+      "l": "政策传导映射（推演）",
+      "ty": "map",
+      "s": "r@0.5",
+      "e": "l@0.5",
+      "lt": 0.5
+    },
+    {
+      "f": "SAFE",
+      "t": "MAP_FX",
+      "l": "政策传导映射（推演）",
+      "ty": "map",
+      "s": "b@0.8",
+      "e": "t@0.5",
+      "via": [
+        [
+          "v",
+          1620
+        ],
+        [
+          "h",
+          2210
+        ]
+      ],
+      "lx": 2050,
+      "ly": 1630
+    }
+  ]
+};
+
+const DATA = [
+  [
+    "人事",
+    "李强任国务院总理；组织机构页仍列其为总理",
+    "2023-03-11 起；检索 2026-12-03 仍载",
+    "主席令第一号；gov.cn/gwyzzjg/",
+    "ok"
+  ],
+  [
+    "人事",
+    "何立峰任国务院副总理；2026-07-02 官方报道职务含中央金融工作委员会书记",
+    "2023-03-12 起；2026-07-02 报道",
+    "主席令第二号；gov.cn 2026-07-02 新华社稿",
+    "ok"
+  ],
+  [
+    "人事",
+    "潘功胜任中国人民银行党委书记、行长",
+    "2023-07-25 起；检索 2026-12-03 官网仍载，并有当日活动报道",
+    "主席令第八号；pbc.gov.cn 简历页",
+    "ok"
+  ],
+  [
+    "人事",
+    "丁向群任国家金融监督管理总局局长；其后官方会议报道称党委书记、局长",
+    "2026-05-31 任命；2026-10 会议报道仍载",
+    "国务院公报；中国政府网任免新闻；总局会议转载",
+    "ok"
+  ],
+  [
+    "人事",
+    "吴清任中国证监会主席、党委书记",
+    "2024-02-07 起；检索 2026-12-03 官网仍载，2026-11-27 仍主持党委会议",
+    "国务院公报；csrc.gov.cn 领导页与会议报道",
+    "ok"
+  ],
+  [
+    "人事",
+    "蓝佛安任财政部部长",
+    "2023-10-24 起；2026-11 财政部官网新闻仍以其部长职务报道",
+    "主席令第十四号；mof.gov.cn",
+    "ok"
+  ],
+  [
+    "人事",
+    "朱鹤新任国家外汇管理局党组书记、局长，并任人民银行副行长",
+    "检索 2026-12-03 人民银行行领导页仍载",
+    "pbc.gov.cn/hanglingdao/128697/index.html",
+    "ok"
+  ],
+  [
+    "制度",
+    "中央金融委员会为党中央决策议事协调机构；中央金融办与中央金融工委合署办公；金融稳发委不再保留",
+    "2023年改革方案",
+    "gov.cn/zhengce/2023-03/16/content_5747072.htm",
+    "ok"
+  ],
+  [
+    "制度",
+    "国家金融监督管理总局为国务院直属机构、正部级，统一负责除证券业之外的金融业监管；证监会调整为国务院直属机构",
+    "2023年改革方案及三定规定",
+    "gov.cn 改革方案与三定规定",
+    "ok"
+  ],
+  [
+    "制度",
+    "国家外汇管理局由中国人民银行管理，不是独立央行，也不表示已与人民银行合并",
+    "检索 2026-12-03",
+    "gov.cn/gwyzzjg/",
+    "ok"
+  ],
+  [
+    "制度",
+    "地方金融监管以中央金融管理部门地方派出机构为主；地方政府金融监管机构专司监管，不再加挂金融办等牌子",
+    "2023年改革方案",
+    "gov.cn 改革方案",
+    "ok"
+  ],
+  [
+    "股权",
+    "中投持有中央汇金股权；汇金根据国务院授权对国有重点金融企业履行出资人职责，并与中投投资业务隔离",
+    "汇金、中投官网（检索 2026-12-03）",
+    "huijin-inv.cn；china-inv.cn",
+    "ok"
+  ],
+  [
+    "股权",
+    "汇金重要股东职责由国务院行使；董事会、监事会由国务院任命",
+    "汇金官网（检索 2026-12-03）",
+    "huijin-inv.cn 公司简介",
+    "ok"
+  ],
+  [
+    "股权",
+    "汇金截至 2025-12-31 的官方控股参股名单包括中证金融及部分大型银行，但不等于持有全部商业银行或任何 ETF 规模",
+    "截至 2025-12-31 的官网名单",
+    "huijin-inv.cn 公司简介",
+    "ok"
+  ],
+  [
+    "工具",
+    "人民银行 2024年10月创设证券、基金、保险公司互换便利（首期5000亿元）和股票回购增持再贷款（首期3000亿元）",
+    "2024-10 公告与通知",
+    "pbc.gov.cn；gov.cn 通知",
+    "ok"
+  ],
+  [
+    "工具",
+    "人民银行 2025-05-07 决定将两项工具总额度8000亿元合并使用；该页检索日仍可打开",
+    "2025-05-07 起",
+    "pbc.gov.cn 相关公告",
+    "ok"
+  ],
+  [
+    "工具",
+    "2026-11-27 证监会传达国常会精神，要求用好用足两项结构性货币政策工具；本表不把即时申请或投放金额写成官方存量",
+    "2026-11-27",
+    "csrc.gov.cn 党委会议报道",
+    "ok"
+  ],
+  [
+    "工具",
+    "2026-11-27 国常会提出加力发挥“国家队”稳市作用，进一步优化中央汇金公司的类“平准基金”功能，提供充足流动性保障（会议表述，非规模披露）",
+    "2026-11-27",
+    "gov.cn 国常会报道",
+    "ok"
+  ],
+  [
+    "保险",
+    "《存款保险条例》规定最高偿付限额为人民币50万元；调整须报国务院批准后公布。检索日未见官方页宣布新限额",
+    "2015-05-01 起施行",
+    "gov.cn 条例文本",
+    "ok"
+  ],
+  [
+    "市场",
+    "外汇交易中心受权发布人民币汇率中间价、Shibor、DR、LPR 等；为中国人民银行直属单位",
+    "检索 2026-12-03",
+    "chinamoney.com.cn 关于中心",
+    "ok"
+  ],
+  [
+    "制度",
+    "全国社会保障基金理事会是财政部管理的事业单位，不明确行政级别",
+    "2018-07-30 起施行的三定规定",
+    "gov.cn/zhengce/2018-09/11/content_5320992.htm",
+    "ok"
+  ],
+  [
+    "立法",
+    "金融法草案于 2026-11-02 提请十四届全国人大常委会第二十五次会议二次审议，检索日尚未作为已施行法律写入图中",
+    "2026-11-02 二次审议",
+    "npc.gov.cn 相关报道",
+    "ok"
+  ]
+];
+
+const byIdAll = Object.fromEntries(G.nodes.map(n=>[n.id,n]));
+
+// ---------- 渲染 ----------
+
+const svg = document.getElementById('svg');
+const NS = 'http://www.w3.org/2000/svg';
+const tooltip = document.getElementById('tooltip');
+const legendEl = document.getElementById('legend');
+const panel = document.getElementById('panel');
+const showLabels = document.getElementById('showLabels'), showData = document.getElementById('showData');
+let vb = {x:0,y:0,w:1,h:1}, hiddenTypes = new Set(), selected = null, query = '';
+// 图层开关：决策层（人事） / 第5层政策工具与传导 / 地方金融监管（隐藏后对应区域从画面与导出中移除）
+const hiddenLayers = new Set();
+const LAYERS = {people:{label:'决策层（人事）', test:n=>n.tier===1}, spec:{label:'第5层 政策工具与传导', test:n=>n.tier===5}, side:{label:'地方金融监管', test:n=>n.id==='LOCAL'}};
+const nodeHidden = id => { const n=byIdAll[id]; return !n || [...hiddenLayers].some(k=>LAYERS[k].test(n)); };
+const isMobile = () => matchMedia('(max-width: 860px)').matches;
+const FONT = '"Source Sans 3","IBM Plex Sans","Helvetica Neue","Segoe UI",Arial,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Source Han Sans SC",system-ui,sans-serif';
+const NW = 200;
+
+function el(name, attrs, parent){ const e = document.createElementNS(NS,name); for(const k in attrs) e.setAttribute(k, attrs[k]); (parent||svg).appendChild(e); return e; }
+function lineText(l){ return typeof l==='string' ? l : l.t; }
+function textW(s, fs){ let w=0; for(const ch of s){ w += (ch.codePointAt(0)>0x2E80 ? 1.0 : 0.56)*fs; } return w; }
+function wrapText(s, fs, maxW){ const out=[]; let cur=''; for(const ch of s){ if(textW(cur+ch,fs)>maxW && cur){ out.push(cur); cur=ch; } else cur+=ch; } if(cur) out.push(cur); return out; }
+function layout(n){ if(n._lay) return n._lay; const MAXW = NW-16; const title = wrapText(n.title, 13, MAXW); const lines = (n.lines||[]).flatMap(l => wrapText(lineText(l), (typeof l==='object' && l.red)?12:11.5, MAXW).map(t => [t, typeof l==='object' && !!l.red])); const data = (n.data||[]).flatMap(d => wrapText(d, 12, MAXW)); n._lay = {title, lines, data}; return n._lay; }
+function nodeHeight(n){ const L=layout(n); const pad=10, tagH=14, titleH=22, lineH=17, dataH=19; return pad+tagH+L.title.length*titleH + L.lines.length*lineH + ((n.data && showData.checked)?L.data.length*dataH:0) + pad; }
+// 锚点支持 "b@0.25"：在对应边上取 25% 位置（默认 0.5 中点）
+function parseSide(s){ const m=/^([lrtb])(?:@([\d.]+))?$/.exec(s||''); return m?{side:m[1], f:m[2]!==undefined?+m[2]:0.5}:{side:'b', f:0.5}; }
+function anchor(n, side, h, f=0.5){ const x=n.x, y=G.tierY[n.tier]; const L=x-NW/2; if(side==='b') return [L+NW*f, y+h]; if(side==='t') return [L+NW*f, y]; if(side==='l') return [L, y+h*f]; return [L+NW, y+h*f]; }
+function bez(p, t){ const [p0,p1,p2,p3]=p; const u=1-t; return [u*u*u*p0[0]+3*u*u*t*p1[0]+3*u*t*t*p2[0]+t*t*t*p3[0], u*u*u*p0[1]+3*u*u*t*p1[1]+3*u*t*t*p2[1]+t*t*t*p3[1]]; }
+function roundedPath(pts, r){ pts = pts.filter((p,i)=> i===0 || p[0]!==pts[i-1][0] || p[1]!==pts[i-1][1]); if(pts.length<3) return `M${pts[0][0]},${pts[0][1]} L${pts[1][0]},${pts[1][1]}`; let d=`M${pts[0][0]},${pts[0][1]}`; for(let i=1;i<pts.length-1;i++){ const p0=pts[i-1], p1=pts[i], p2=pts[i+1]; const v1=[p1[0]-p0[0],p1[1]-p0[1]], v2=[p2[0]-p1[0],p2[1]-p1[1]]; const l1=Math.hypot(v1[0],v1[1]), l2=Math.hypot(v2[0],v2[1]); const rr=Math.min(r,l1/2,l2/2); if(rr<=0){ d+=` L${p1[0]},${p1[1]}`; continue; } const a=[p1[0]-v1[0]/l1*rr, p1[1]-v1[1]/l1*rr], b=[p1[0]+v2[0]/l2*rr, p1[1]+v2[1]/l2*rr]; d+=` L${a[0]},${a[1]} Q${p1[0]},${p1[1]} ${b[0]},${b[1]}`; } const last=pts[pts.length-1]; d+=` L${last[0]},${last[1]}`; return d; }
+function polyPoint(pts, t){ let total=0; const segs=[]; for(let i=1;i<pts.length;i++){ const L=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]); segs.push(L); total+=L; } let target=total*t; for(let i=1;i<pts.length;i++){ if(target<=segs[i-1] || i===pts.length-1){ const k=segs[i-1]?target/segs[i-1]:0; return [pts[i-1][0]+(pts[i][0]-pts[i-1][0])*k, pts[i-1][1]+(pts[i][1]-pts[i-1][1])*k]; } target-=segs[i-1]; } return pts[pts.length-1]; }
+
+function render(){
+  svg.innerHTML = '';
+  const defs = el('defs',{});
+  const flt = el('filter',{id:'fxb',x:'-20%',y:'-20%',width:'140%',height:'140%'},defs); el('feGaussianBlur',{stdDeviation:1.4},flt);
+  for(const k in TYPES){ const m = el('marker',{id:'arr-'+k,viewBox:'0 0 10 10',refX:9,refY:5,markerUnits:'userSpaceOnUse',markerWidth:7*TYPES[k].width,markerHeight:7*TYPES[k].width,orient:'auto-start-reverse'},defs); el('path',{d:'M0,0 L10,5 L0,10 z',fill:TYPES[k].color},m); }
+  const gZones = el('g',{}), gEdges = el('g',{}); gFx = el('g',{class:'fx'}); const gLabels = el('g',{}), gNodes = el('g',{});
+  G.tiers.forEach((t,i)=>{ const y=G.tierY[i]; const g=el('g',{class:'tiercard'+(G.specTiers.includes(i)?' spec':'')},gZones); el('rect',{x:16,y:y,width:96,height:80,rx:8},g); el('text',{x:64,y:y+22,class:'tt','text-anchor':'middle'},g).textContent=t[0]; t.slice(1).forEach((s,j)=>{ el('text',{x:64,y:y+40+j*14,class:'td','text-anchor':'middle'},g).textContent=s; }); });
+  const byId = byIdAll;
+  const heights = Object.fromEntries(G.nodes.map(n=>[n.id,nodeHeight(n)]));
+  const labelPos = (e, sSide, s, t, pts) => {
+    if(e.lx!==undefined) return [e.lx, e.ly, e.anchor||'middle'];
+    if(sSide==='r'||sSide==='l'){ // 同行相邻：标签放在方框上方
+      const top = G.tierY[byId[e.f].tier]; return [(s[0]+t[0])/2, top-11, 'middle'];
+    }
+    return [...(e.via ? polyPoint(pts, e.lt??0.5) : bez(pts, e.lt??0.5)), 'middle'];
+  };
+  G.edges.forEach((e,i)=>{
+    const a=byId[e.f], b=byId[e.t]; if(!a||!b) return; const ha=heights[e.f], hb=heights[e.t];
+    const ps=parseSide(e.s), pt=parseSide(e.e); const sSide=ps.side, tSide=pt.side;
+    let s, t, d, pts;
+    if(e.route==='left'){ s=anchor(a,'l',ha); t=anchor(b,'l',hb); const lx=Math.min(s[0],t[0])-12; pts=[s,[lx,s[1]],[lx,t[1]],t]; d=roundedPath(pts,10); }
+    else if(e.route==='right'){ s=anchor(a,'r',ha); t=anchor(b,'r',hb); const rx=Math.max(a.x,b.x)+NW/2+60; pts=[s,[rx,s[1]],[rx,t[1]],t]; d=roundedPath(pts,16); }
+    else if(e.via){ s=anchor(a,sSide,ha,ps.f); t=anchor(b,tSide,hb,pt.f); pts=[s]; let cur=s; e.via.forEach(([k,val])=>{ cur = k==='h' ? [val,cur[1]] : [cur[0],val]; pts.push(cur); }); pts.push(t); d=roundedPath(pts,14); }
+    else if(sSide==='r'||sSide==='l'||tSide==='l'||tSide==='r'){ s=anchor(a,sSide,ha,ps.f); t=anchor(b,tSide,hb,pt.f); const dx=Math.max(40,Math.abs(t[0]-s[0])/2); const c1=[s[0]+(sSide==='r'?dx:sSide==='l'?-dx:0),s[1]], c2=[t[0]+(tSide==='l'?-dx:tSide==='r'?dx:0),t[1]]; pts=[s,c1,c2,t]; d=`M${s[0]},${s[1]} C${c1[0]},${c1[1]} ${c2[0]},${c2[1]} ${t[0]},${t[1]}`; }
+    else { s=anchor(a,'b',ha,ps.f); t=anchor(b,'t',hb,pt.f); const c1=[s[0],(s[1]+t[1])/2], c2=[t[0],(s[1]+t[1])/2]; pts=[s,c1,c2,t]; d=`M${s[0]},${s[1]} C${c1[0]},${c1[1]} ${c2[0]},${c2[1]} ${t[0]},${t[1]}`; }
+    const ty = TYPES[e.ty] || TYPES.admin;
+    const p = el('path',{class:'edge',d,stroke:ty.color,fill:'none','marker-end':`url(#arr-${e.ty})`,'data-i':i},gEdges);
+    p.setAttribute('stroke-width',ty.width); p.dataset.w=ty.width;
+    if(e.dash||ty.dash) p.setAttribute('stroke-dasharray', e.dash||ty.dash);
+    if(hiddenTypes.has(e.ty)){ p.classList.add('dim'); p.dataset.off='1'; }
+    const [lx,ly,anch] = labelPos(e,sSide,s,t,pts);
+    const lg = el('g',{class:'elabel','data-i':i},gLabels);
+    const txt = el('text',{x:0,y:0,'font-size':11,fill:ty.color,'text-anchor':anch,'dominant-baseline':'middle'},lg); txt.textContent=e.l;
+    const bb = txt.getBBox(); const r = el('rect',{x:bb.x-4,y:bb.y-2,width:bb.width+8,height:bb.height+4,rx:3},lg); lg.insertBefore(r,txt);
+    lg.setAttribute('transform',`translate(${lx},${ly})`);
+    if(hiddenTypes.has(e.ty)){ lg.classList.add('dim'); lg.dataset.off='1'; }
+    if(!showLabels.checked) lg.style.display='none';
+    const tip = `<b>${a.title}</b> → <b>${b.title}</b><br>${e.l} <span style="opacity:.7">· ${ty.label}</span>`;
+    p.addEventListener('mousemove',ev=>{ hoverEdge(i); showTip(ev, tip); });
+    p.addEventListener('mouseleave',()=>{ hoverEdge(null); hideTip(); });
+    lg.addEventListener('mousemove',ev=>{ hoverEdge(i); showTip(ev, tip); });
+    lg.addEventListener('mouseleave',()=>{ hoverEdge(null); hideTip(); });
+  });
+  G.nodes.forEach(n=>{
+    const L = layout(n); const h = heights[n.id]; const y=G.tierY[n.tier];
+    const g = el('g',{class:'node '+n.kind,'data-id':n.id,'data-tier':n.tier,transform:`translate(${n.x-NW/2},${y})`},gNodes);
+    el('rect',{class:'box',x:0,y:0,width:NW,height:h,rx:9},g);
+    let cy = 24; el('text',{class:'tag',x:10,y:cy},g).textContent=n.tag||'';
+    if(n.num) el('text',{class:'tag',x:NW-10,y:cy,'text-anchor':'end'},g).textContent=n.num;
+    L.title.forEach(t=>{ cy+=22; el('text',{class:'title',x:10,y:cy},g).textContent=t; });
+    L.lines.forEach(([t,red])=>{ cy+=17; el('text',{class:red?'dat':'ln',x:10,y:cy},g).textContent=t; });
+    if(n.data && showData.checked) L.data.forEach(t=>{ cy+=19; el('text',{class:'dat',x:10,y:cy},g).textContent=t; });
+    g.addEventListener('mousemove',ev=>{ hoverNode(n.id); showTip(ev, `<b>${n.title}</b><br><span style="opacity:.85">${(n.lines||[]).map(lineText).join('<br>')}</span>${n.data?`<br><span style="color:#ffb38a;font-weight:600">${n.data.join('<br>')}</span>`:''}`); });
+    g.addEventListener('mouseleave',()=>{ hoverNode(null); hideTip(); });
+    g.addEventListener('click',()=>{ select(n.id); });
+  });
+  renderLegend();
+  if(selected && byId[selected]){ renderPanel(byId[selected]); highlightNode(selected); } else renderPanel(null);
+  applyLayers(); applyQuery();
+  svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+}
+// 画布有效范围：隐藏"专项条线两列"时裁掉右侧，隐藏"第4层"时裁掉底部
+function extent(){ return { w: hiddenLayers.has('side') ? 1880 : G.W, h: hiddenLayers.has('spec') ? 1580 : G.H }; }
+function applyLayers(){
+  G.nodes.forEach(n=>{ const g=svg.querySelector(`.node[data-id="${n.id}"]`); if(g) g.style.display = nodeHidden(n.id) ? 'none' : ''; });
+  G.edges.forEach((e,i)=>{ const off=nodeHidden(e.f)||nodeHidden(e.t); const p=svg.querySelector(`.edge[data-i="${i}"]`), l=svg.querySelector(`.elabel[data-i="${i}"]`);
+    if(p){ p.style.display=off?'none':''; if(off) p.dataset.off='1'; else if(!hiddenTypes.has(e.ty)) delete p.dataset.off; }
+    if(l){ l.style.display=(off||!showLabels.checked)?'none':''; if(off) l.dataset.off='1'; else if(!hiddenTypes.has(e.ty)) delete l.dataset.off; } });
+  svg.querySelectorAll('.tiercard').forEach((g,i)=>{ g.style.display=(hiddenLayers.has('people')&&i===1)||(hiddenLayers.has('spec')&&i===5)?'none':''; });
+}
+
+function renderLegend(){
+  const used=[...new Set(G.edges.map(e=>e.ty))];
+  legendEl.innerHTML = `<div class="lt">连线类型（点击隐藏 / 显示）</div>`;
+  used.forEach(k=>{ const t=TYPES[k]; const d=document.createElement('div'); d.className='li'+(hiddenTypes.has(k)?' off':''); d.innerHTML=`<svg viewBox="0 0 34 12"><line x1="1" y1="6" x2="27" y2="6" stroke="${t.color}" stroke-width="${t.width}" ${t.dash?`stroke-dasharray="${t.dash}"`:''}/><path d="M27,1 L33,6 L27,11 z" fill="${t.color}"/></svg><span>${t.label}</span>`; d.onclick=()=>{ if(hiddenTypes.has(k)) hiddenTypes.delete(k); else hiddenTypes.add(k); render(); }; legendEl.appendChild(d); });
+  const st=document.createElement('div'); st.className='lt'; st.textContent='节点样式'; legendEl.appendChild(st);
+  KINDS.forEach(([k,l,fill,stroke,w,dash])=>{ if(!G.nodes.some(n=>n.kind===k)) return; const d=document.createElement('div'); d.className='li fixed'; d.innerHTML=`<svg viewBox="0 0 34 12"><rect x="4" y="1" width="26" height="10" rx="2" fill="${fill}" stroke="${stroke}" stroke-width="${w}" ${dash?`stroke-dasharray="${dash}"`:''}/></svg><span>${l}</span>`; legendEl.appendChild(d); });
+  const ly=document.createElement('div'); ly.className='lt'; ly.textContent='图层（勾选显示）'; legendEl.appendChild(ly);
+  Object.entries(LAYERS).forEach(([k,l])=>{ const d=document.createElement('label'); d.className='li layer'; const cb=document.createElement('input'); cb.type='checkbox'; cb.checked=!hiddenLayers.has(k);
+    cb.onchange=()=>{ if(cb.checked) hiddenLayers.delete(k); else hiddenLayers.add(k); applyLayers(); if(!isMobile()) resetVB(); if(selected) highlightNode(selected); updateSelBtn(); };
+    d.appendChild(cb); d.appendChild(document.createTextNode(l.label)); legendEl.appendChild(d); });
+}
+
+// ---------- 高亮：只加粗上游链路，不隐藏其他内容 ----------
+let hoverId = null, hoverIdx = null;
+function upstreamOf(id){
+  const nodes=new Set([id]), edges=new Set(); let frontier=[id];
+  while(frontier.length){ const next=[]; G.edges.forEach((e,i)=>{ if(edges.has(i)||hiddenTypes.has(e.ty)||nodeHidden(e.f)||nodeHidden(e.t)) return; if(frontier.includes(e.t)){ edges.add(i); if(!nodes.has(e.f)){ nodes.add(e.f); next.push(e.f); } } }); frontier=next; }
+  return {nodes,edges};
+}
+function setEdgeBold(i,on){ const p=svg.querySelector(`.edge[data-i="${i}"]`), l=svg.querySelector(`.elabel[data-i="${i}"]`); if(!p) return; p.classList.toggle('up',on); p.setAttribute('stroke-width', on ? +p.dataset.w+1.8 : +p.dataset.w); if(l) l.classList.toggle('up',on); }
+// ---------- 动效：节点边框上的巡游光点 + 上游连线上的流光（沿箭头方向流向当前节点） ----------
+let gFx = null;
+const reduceMotion = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+function rrPath(w,h,r){ return `M${r},0 H${w-r} A${r},${r} 0 0 1 ${w},${r} V${h-r} A${r},${r} 0 0 1 ${w-r},${h} H${r} A${r},${r} 0 0 1 0,${h-r} V${r} A${r},${r} 0 0 1 ${r},0 Z`; }
+function sm(name, attrs, parent){ const a=document.createElementNS(NS,name); for(const k in attrs) a.setAttribute(k, attrs[k]); parent.appendChild(a); return a; }
+function clearFx(){ if(gFx) gFx.innerHTML=''; svg.querySelectorAll('.ring').forEach(x=>x.remove()); }
+// 边框光带：4 层同起点、不同长度的圆头线段叠成"亮头 + 渐隐尾"[class, 长度, 线宽]
+const TRAIL = [['t3',84,9],['t2',54,7],['t1',30,5.5],['t0',12,4.5]];
+// 光带配色按节点类型取其边框色：[尾部原色, 头部提亮色]
+const RING = {core:['#d9531e','#ffd0bd'], top:['#2b2b2b','#d6d6d6'], outcome:['#2b2b2b','#d6d6d6'], person:['#1f3a5f','#b4c5dc'], ministry:['#8a8a8a','#e6e6e6'], intermediary:['#b5b1a8','#f4f3ef'], local:['#8a8a8a','#e6e6e6'], spec:['#b45309','#f2cc98']};
+function addFx(nodeIds, edgeIdxs, focusId){
+  if(reduceMotion || !gFx) return;
+  // 连线：两层同相位的圆点虚线（外层橙色光晕 + 内层白色光点），dashoffset 循环 → 光点沿路径流动
+  edgeIdxs.forEach(i=>{
+    const p=svg.querySelector(`.edge[data-i="${i}"]`); const d=p && p.getAttribute('d'); if(!d) return;
+    [['halo',11,.38],['core',4.6,1]].forEach(([cls,w,op])=>{
+      const f=el('path',{class:'flow '+cls,d,fill:'none','stroke-width':w,'stroke-linecap':'round','stroke-dasharray':'0.1 24','stroke-opacity':op},gFx);
+      sm('animate',{attributeName:'stroke-dashoffset',from:'0',to:'-24.1',dur:'0.6s',repeatCount:'indefinite'},f);
+    });
+  });
+  // 节点：一段柔和光带沿圆角矩形边框匀速巡游（当前节点更快）。周长 P 为虚线周期 → 无缝循环
+  nodeIds.forEach(id=>{
+    const g=svg.querySelector(`.node[data-id="${id}"]`); if(!g) return;
+    const h=+g.querySelector('rect.box').getAttribute('height'); const focus=id===focusId;
+    const [tc,hc] = RING[byIdAll[id].kind] || RING.top;
+    const o=el('g',{class:'ring'+(focus?' focus':''),filter:'url(#fxb)',style:`--tc:${tc};--hc:${hc}`},g);
+    const probe=el('path',{d:rrPath(NW,h,9)},o); const P=probe.getTotalLength(); probe.remove();
+    const dur=(P/(focus?150:110)).toFixed(2)+'s';
+    TRAIL.forEach(([cls,len,w])=>{
+      const p=el('path',{class:'trail '+cls,d:rrPath(NW,h,9),fill:'none','stroke-width':w,'stroke-linecap':'round','stroke-dasharray':`${len} ${P-len}`},o);
+      sm('animate',{attributeName:'stroke-dashoffset',from:len,to:len-P,dur,repeatCount:'indefinite'},p);
+    });
+  });
+}
+function clearHl(){ clearFx(); svg.querySelectorAll('.edge').forEach(p=>p.setAttribute('stroke-width',p.dataset.w)); svg.querySelectorAll('.up,.hl').forEach(x=>x.classList.remove('up','hl')); }
+function highlightNode(id){ clearHl(); const {nodes,edges}=upstreamOf(id); svg.querySelectorAll('.node').forEach(g=>{ g.classList.toggle('hl',g.dataset.id===id); g.classList.toggle('up',nodes.has(g.dataset.id)&&g.dataset.id!==id); }); edges.forEach(i=>setEdgeBold(i,true)); addFx([...nodes],[...edges],id); }
+function highlightEdge(i){ clearHl(); const e=G.edges[i]; if(!e) return; setEdgeBold(i,true); svg.querySelectorAll('.node').forEach(g=>{ g.classList.toggle('hl',g.dataset.id===e.t); g.classList.toggle('up',g.dataset.id===e.f); }); addFx([e.f,e.t],[i],e.t); }
+function restoreHl(){ if(selected) highlightNode(selected); else clearHl(); }
+function hoverNode(id){ if(id===hoverId) return; hoverId=id; if(id) highlightNode(id); else restoreHl(); }
+function hoverEdge(i){ if(i===hoverIdx) return; hoverIdx=i; if(i!==null) highlightEdge(i); else restoreHl(); }
+function applyQuery(){
+  const q=query.trim(); if(!q){ svg.querySelectorAll('.node').forEach(x=>x.classList.remove('hit','dim')); return; }
+  const test = m => (m.title+m.tag+(m.lines||[]).map(lineText).join('')+(m.data||[]).join('')).includes(q);
+  svg.querySelectorAll('.node').forEach(x=>{ const m=byIdAll[x.dataset.id]; const hit=test(m); x.classList.toggle('hit',hit); x.classList.toggle('dim',!hit); });
+  G.edges.forEach((e,i)=>{ const l=svg.querySelector(`.elabel[data-i="${i}"]`); if(l&&!l.dataset.off) l.classList.toggle('dim',!(e.l.includes(q))); });
+}
+function select(id){ if(selected===id){ selected=null; clearHl(); renderPanel(null); updateSelBtn(); if(isMobile()) setSheet(false); return; } selected=id; renderPanel(byIdAll[id]); highlightNode(id); updateSelBtn(); if(isMobile()) setSheet(true); }
+function renderPanel(n){
+  if(!n){ panel.innerHTML = `<h2>一张图看全：机构 · 人事 · 数据</h2><p class="empty">自上而下六层：第0层 顶层统筹与法定授权（全国人大、中央金融委员会与国务院）→ 决策层（现任主要机关负责人，以检索日官方来源为准）→ 第2层 中央监管与政策机构（右侧虚线为地方金融监管）→ 第3层 市场基础设施与稳定支撑平台 → 第4层 市场承接端 → 第5层 政策工具与传导落点。第5层中，实线卡片为有官方依据的法定或已公告工具；橙色虚线卡片为作者对传导路径的推演，非官方表述。<br><br>本图将对象界定为「金融监管与市场稳定架构」，不以选股或投资落点为线索。核心色标出稳定与资本市场主轴，<b>不表示行政隶属</b>。中央金融委员会是党中央决策议事协调机构，图中不用「行政领导」连线把它画成国务院或央行的上级行政机关。国家外汇管理局由中国人民银行管理，不是独立的中央银行，也不表示已与人民银行合并。汇金、中证金融等只依据官方职能与已打开的公告表述，不把媒体或未经核验的规模数字写入节点。两项资本市场工具写明创设与官方额度安排，不把「正在投放的规模」写成既成事实。<br><br><b>悬停</b>节点：加粗该节点及其全部上游链路，其余保持显示。<br><b>点击</b>节点：固定高亮并在此查看核验结果；再次点击取消。<br><b>核验数据总表</b>见下方折叠区；连线类型可在图例中按需隐藏。<br><b>导出</b>：Mermaid 全图 / Mermaid 选中（先点击固定一个节点）/ 复制 PNG 到剪贴板；图层可在图例底部开关。</p>`; return; }
+  const tierName = G.tiers[n.tier].join(' ');
+  panel.innerHTML = `<span class="tag ${n.kind}">${n.tag||''}</span><h2>${n.title}</h2><div class="tier">${tierName}</div>
+    <div class="desc">${(n.lines||[]).map(lineText).join('<br>')}</div>
+    ${n.data?`<div class="data">${n.data.join('<br>')}</div>`:''}
+    <h3>核验结果</h3><ul>${(n.verified||[]).map(([s,t,src])=>`<li><span class="st ${s}">${s==='ok'?'✅':'≈'}</span>${t}<span class="src">来源：${src}</span></li>`).join('')||'<li class="empty">定性描述，无数字可核</li>'}</ul>`;
+}
+
+// ---------- 核验数据总表 ----------
+const dataTable = document.getElementById('dataTable');
+const dataHint = document.getElementById('dataHint');
+function renderData(){
+  dataTable.innerHTML = `<p class="note">✅ 精确吻合官方或权威来源 · ≈ 量级正确但存在取整 / 口径差异。各数字时点不同，引用时请注明。</p>` +
+    DATA.map(([c,n,a,s,st])=>`<div class="dr"><span class="st ${st}">${st==='ok'?'✅':'≈'}</span><span class="num">${n}</span><span class="meta">${a} · ${s} · ${c}</span></div>`).join('');
+}
+renderData();
+let dataOpen=false;
+dataHint.textContent = `${DATA.length} 条 · 点击展开 ▸`;
+document.getElementById('dataToggle').onclick=()=>{ dataOpen=!dataOpen; dataTable.hidden=!dataOpen; dataHint.textContent = dataOpen ? `${DATA.length} 条 · 点击收起 ▾` : `${DATA.length} 条 · 点击展开 ▸`; };
+
+// ---------- tooltip / zoom / pan ----------
+const wrap = document.getElementById('canvasWrap');
+function showTip(ev, html){ if(isMobile()) return; const r=wrap.getBoundingClientRect(); tooltip.innerHTML=html; tooltip.style.display='block'; let x=ev.clientX-r.left+14, y=ev.clientY-r.top+14; if(x+tooltip.offsetWidth>r.width-10) x=ev.clientX-r.left-tooltip.offsetWidth-14; if(y+tooltip.offsetHeight>r.height-10) y=ev.clientY-r.top-tooltip.offsetHeight-14; tooltip.style.left=x+'px'; tooltip.style.top=y+'px'; }
+function hideTip(){ tooltip.style.display='none'; }
+function setVB(x,y,w,h){ vb={x,y,w,h}; svg.setAttribute('viewBox',`${x} ${y} ${w} ${h}`); }
+// 复位：桌面端整图适配；移动端默认放大到左上角约三列宽（整图在手机上太小无法阅读），viewBox 高宽比跟随屏幕方向
+function resetVB(){ if(isMobile()){ const r=svg.getBoundingClientRect(); const w=640; setVB(0,30,w,w*(r.height/r.width)); } else { const e=extent(); setVB(0,0,e.w,e.h); } }
+function svgPoint(ev){ const ctm=svg.getScreenCTM().inverse(); const p=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(ctm); return [p.x,p.y]; }
+// viewBox → 屏幕的映射（meet 模式：等比缩放 + 居中留白），用于触屏平移 / 双指缩放
+function fitMap(w,h){ const r=svg.getBoundingClientRect(); const s=Math.min(r.width/w, r.height/h); return { r, s, ox:(r.width-w*s)/2, oy:(r.height-h*s)/2 }; }
+let tState=null;
+svg.addEventListener('touchstart', ev=>{
+  hideTip();
+  if(ev.touches.length===1){ const t=ev.touches[0]; tState={mode:'pan', x:t.clientX, y:t.clientY, vb:{...vb}}; }
+  else if(ev.touches.length>=2){ const a=ev.touches[0], b=ev.touches[1]; const mx=(a.clientX+b.clientX)/2, my=(a.clientY+b.clientY)/2; tState={mode:'pinch', d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)||1, vb:{...vb}, p:svgPoint({clientX:mx,clientY:my})}; }
+}, {passive:true});
+svg.addEventListener('touchmove', ev=>{
+  if(!tState) return; ev.preventDefault();
+  if(tState.mode==='pan' && ev.touches.length===1){ const t=ev.touches[0]; const {s}=fitMap(tState.vb.w,tState.vb.h); setVB(tState.vb.x-(t.clientX-tState.x)/s, tState.vb.y-(t.clientY-tState.y)/s, tState.vb.w, tState.vb.h); }
+  else if(ev.touches.length>=2){ const a=ev.touches[0], b=ev.touches[1]; const d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)||1; const mx=(a.clientX+b.clientX)/2, my=(a.clientY+b.clientY)/2;
+    const w1=Math.min(Math.max(tState.vb.w*tState.d/d,200),G.W*2.5), h1=w1*tState.vb.h/tState.vb.w; const {r,s,ox,oy}=fitMap(w1,h1);
+    setVB(tState.p[0]-(mx-r.left-ox)/s, tState.p[1]-(my-r.top-oy)/s, w1, h1); }
+}, {passive:false});
+const endTouch = ev => { if(ev.touches.length===1){ const t=ev.touches[0]; tState={mode:'pan', x:t.clientX, y:t.clientY, vb:{...vb}}; } else if(ev.touches.length===0) tState=null; };
+svg.addEventListener('touchend', endTouch); svg.addEventListener('touchcancel', endTouch);
+// 移动端：点空白处收起抽屉
+svg.addEventListener('click', ev=>{ if(isMobile() && sheetOpen && !ev.target.closest('.node,.edge,.elabel')) setSheet(false); });
+function zoomAt(ev,k){ const [px,py]=svgPoint(ev); const nw=Math.min(Math.max(vb.w*k,200),G.W*2.5); const nh=nw*(vb.h/vb.w); const x=px-(px-vb.x)*(nw/vb.w), y=py-(py-vb.y)*(nh/vb.h); setVB(x,y,nw,nh); }
+svg.addEventListener('wheel',ev=>{ ev.preventDefault(); zoomAt(ev, ev.deltaY>0?1.12:0.89); },{passive:false});
+let pan=null;
+svg.addEventListener('mousedown',ev=>{ if(ev.target.closest('.node,.edge,.elabel')) return; pan={x:ev.clientX,y:ev.clientY,vb:{...vb}}; svg.classList.add('panning'); });
+window.addEventListener('mousemove',ev=>{ if(!pan) return; const r=svg.getBoundingClientRect(); const sx=vb.w/r.width, sy=vb.h/r.height; setVB(pan.vb.x-(ev.clientX-pan.x)*sx, pan.vb.y-(ev.clientY-pan.y)*sy, pan.vb.w, pan.vb.h); });
+window.addEventListener('mouseup',()=>{ pan=null; svg.classList.remove('panning'); });
+const centerEv = () => { const r=svg.getBoundingClientRect(); return {clientX:r.left+svg.clientWidth/2, clientY:r.top+svg.clientHeight/2}; };
+document.getElementById('zin').onclick=()=>zoomAt(centerEv(),0.8);
+document.getElementById('zout').onclick=()=>zoomAt(centerEv(),1.25);
+document.getElementById('zreset').onclick=resetVB;
+document.getElementById('legendToggle').onclick=()=>{ const h=legendEl.style.display==='none'; legendEl.style.display=h?'':'none'; document.getElementById('legendHint').textContent = h ? '点击连线类型可隐藏 / 显示 ▾' : '展开 ▸'; };
+
+// ---------- controls ----------
+showLabels.onchange = render;
+showData.onchange = render;
+document.getElementById('search').addEventListener('input',ev=>{ query=ev.target.value; applyQuery(); });
+
+// ---------- 侧栏 / 移动端抽屉 ----------
+const panelToggle = document.getElementById('panelToggle');
+let sheetOpen = false;
+function setSheet(open){ sheetOpen=open; document.body.classList.toggle('sheet-open', open); panelToggle.classList.toggle('active', open); if(open) setTimeout(()=>ensureVisible(selected), 280); }
+function ensureVisible(id){ if(!id) return; const g=svg.querySelector(`.node[data-id="${id}"] rect.box`); if(!g) return; const r=svg.getBoundingClientRect(); const visH=r.height-document.querySelector('aside').getBoundingClientRect().height; const b=g.getBoundingClientRect(); const cy=b.top+b.height/2-r.top; if(cy>visH-30 || cy<10){ const {s}=fitMap(vb.w,vb.h); setVB(vb.x, vb.y+(cy-visH*0.5)/s, vb.w, vb.h); } }
+panelToggle.onclick = ()=>{ if(isMobile()) setSheet(!sheetOpen); else { const off=document.body.classList.toggle('no-aside'); panelToggle.classList.toggle('active', off); } };
+
+// ---------- 提示 / 导出弹窗 ----------
+let toastT=null;
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.hidden=false; clearTimeout(toastT); toastT=setTimeout(()=>{ t.hidden=true; }, 3000); }
+async function copyText(s){ try{ await navigator.clipboard.writeText(s); return true; }catch(e){ const ta=document.getElementById('mText'); ta.focus(); ta.select(); try{ return document.execCommand('copy'); }catch(e2){ return false; } } }
+function dl(name, blob){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
+let mDlName='';
+function showCode(title, code, filename){ document.getElementById('mTitle').textContent=title; const ta=document.getElementById('mText'); ta.value=code; mDlName=filename; document.getElementById('modal').hidden=false; copyText(code).then(ok=>toast(ok ? 'Mermaid 代码已复制到剪贴板' : '浏览器未授权剪贴板，请在弹窗中手动复制')); }
+document.getElementById('mClose').onclick=()=>{ document.getElementById('modal').hidden=true; };
+document.getElementById('modal').addEventListener('click', ev=>{ if(ev.target.id==='modal') ev.target.hidden=true; });
+document.getElementById('mCopy').onclick=()=>copyText(document.getElementById('mText').value).then(ok=>toast(ok ? '已复制到剪贴板' : '复制失败，请手动选择文本复制'));
+document.getElementById('mDl').onclick=()=>{ dl(mDlName, new Blob([document.getElementById('mText').value], {type:'text/plain;charset=utf-8'})); toast('已下载 '+mDlName); };
+
+// ---------- Mermaid 导出 ----------
+const mq = s => { let open=true; return String(s).replace(/"/g, ()=>{ const q=open?'“':'”'; open=!open; return q; }); };
+// 当前可见内容（遵循图层的连线类型开关），忽略悬停 / 选中高亮
+function visibleGraph(){ const nodes=new Set(G.nodes.filter(n=>!nodeHidden(n.id)).map(n=>n.id)); const edges=new Set(G.edges.map((e,i)=>i).filter(i=>!hiddenTypes.has(G.edges[i].ty) && nodes.has(G.edges[i].f) && nodes.has(G.edges[i].t))); return {nodes, edges}; }
+function mermaidFor(nodeSet, edgeSet){
+  const L=[];
+  L.push(`%% 中国金融监管与市场稳定架构 · 合并版（${nodeSet.size} 节点 / ${edgeSet.size} 连线）· 导出于 ${new Date().toLocaleString('zh-CN')}`);
+  L.push('%% 连线：--> 实线（任命督导 / 流动性与保险 / 清算托管）   -.-> 虚线（顶层协调 / 监管 / 传导映射）   ==> 粗线（股权、控股或接管）');
+  L.push('flowchart TB');
+  [...new Set(G.nodes.filter(n=>nodeSet.has(n.id)).map(n=>n.tier))].sort((a,b)=>a-b).forEach(t=>{
+    L.push(`  subgraph T${t}["${mq(G.tiers[t][0] + ' · ' + G.tiers[t].slice(1).join(''))}"]`);
+    G.nodes.filter(n=>n.tier===t && nodeSet.has(n.id)).sort((a,b)=>a.x-b.x).forEach(n=>{ L.push(`    ${n.id}["${mq([n.title, ...(n.lines||[]).map(lineText), ...(n.data||[])].join('<br/>'))}"]`); });
+    L.push('  end');
+  });
+  G.edges.forEach((e,i)=>{ if(!edgeSet.has(i)) return; const a = e.ty==='equity' ? '==>' : (e.ty==='top'||e.ty==='regulate'||e.ty==='map') ? '-.->' : '-->'; L.push(`  ${e.f} ${a}|"${mq(e.l)}"| ${e.t}`); });
+  const kinds={}; G.nodes.forEach(n=>{ if(nodeSet.has(n.id)) (kinds[n.kind] ||= []).push(n.id); });
+  L.push('  classDef kcore fill:#fff1ea,stroke:#d9531e,stroke-width:2.5px', '  classDef kperson fill:#f3f6fb,stroke:#1f3a5f,stroke-width:1.6px', '  classDef kministry fill:#fafaf8,stroke:#8a8a8a', '  classDef kintermediary fill:#fafaf8,stroke:#b5b1a8', '  classDef klocal fill:#fff,stroke:#8a8a8a,stroke-dasharray:6 4', '  classDef kspec fill:#fffaf3,stroke:#b45309,stroke-dasharray:6 4', '  classDef ktop fill:#fff,stroke:#2b2b2b,stroke-width:1.4px', '  classDef koutcome fill:#fff,stroke:#2b2b2b,stroke-width:1.4px');
+  Object.entries(kinds).forEach(([k,ids])=>L.push(`  class ${ids.join(',')} k${k}`));
+  return L.join('\n');
+}
+function excludedNote(){ const t=[...hiddenTypes].map(k=>TYPES[k].label), l=[...hiddenLayers].map(k=>LAYERS[k].label); return (t.length||l.length) ? `（已排除：${[...t,...l].join('、')}）` : ''; }
+const mSel = document.getElementById('mSel');
+function updateSelBtn(){ if(selected){ mSel.disabled=false; mSel.textContent=`Mermaid 选中 · ${upstreamOf(selected).nodes.size} 节点`; } else { mSel.disabled=true; mSel.textContent='Mermaid 选中'; } }
+document.getElementById('mAll').onclick = ()=>{ const {nodes,edges}=visibleGraph(); showCode(`Mermaid · 全图${excludedNote()}`, mermaidFor(nodes,edges), 'china-fin-reg-framework.mmd'); };
+mSel.onclick = ()=>{ if(!selected) return; const {nodes,edges}=upstreamOf(selected); showCode(`Mermaid · 选中：${byIdAll[selected].title} 及其全部上游`, mermaidFor(nodes,edges), `china-fin-reg-framework-upstream-${selected}.mmd`); };
+
+// ---------- PNG 导出（整图 → 剪贴板；忽略高亮 / 缩放，遵循图层与连线类型开关） ----------
+function exportPNG(){
+  const e=extent(); const scale=isMobile()?1.5:2;
+  const clone=svg.cloneNode(true);
+  clone.removeAttribute('id'); clone.removeAttribute('class'); clone.removeAttribute('style');
+  clone.querySelectorAll('.ring, g.fx').forEach(x=>x.remove());
+  clone.querySelectorAll('[data-off]').forEach(x=>x.remove());
+  clone.querySelectorAll('.node').forEach(g=>g.classList.remove('hl','up','hit','dim'));
+  clone.querySelectorAll('.edge').forEach(p=>{ p.classList.remove('up','active','dim'); p.setAttribute('stroke-width',p.dataset.w); p.removeAttribute('style'); });
+  clone.querySelectorAll('.elabel').forEach(l=>{ l.classList.remove('up','dim'); if(l.style.display==='none') l.remove(); else l.removeAttribute('style'); });
+  clone.querySelectorAll('.tiercard').forEach(g=>g.removeAttribute('style'));
+  const st=document.createElementNS(NS,'style'); st.textContent=document.getElementById('appCss').textContent; clone.insertBefore(st, clone.firstChild);
+  clone.setAttribute('xmlns', NS); clone.setAttribute('width', e.w*scale); clone.setAttribute('height', e.h*scale);
+  clone.setAttribute('viewBox', `0 0 ${e.w} ${e.h}`); clone.setAttribute('font-family', FONT);
+  const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clone)], {type:'image/svg+xml;charset=utf-8'}));
+  const png=new Promise((res,rej)=>{ const img=new Image(); img.onload=()=>{ try{ const c=document.createElement('canvas'); c.width=img.width; c.height=img.height; const ctx=c.getContext('2d'); ctx.fillStyle='#f4f2ec'; ctx.fillRect(0,0,c.width,c.height); ctx.drawImage(img,0,0); URL.revokeObjectURL(url); c.toBlob(b=>b?res(b):rej(new Error('toBlob 返回空')), 'image/png'); }catch(err){ rej(err); } }; img.onerror=()=>rej(new Error('SVG 图像加载失败')); img.src=url; });
+  (async ()=>{
+    try{
+      if(!navigator.clipboard || !window.ClipboardItem) throw new Error('unsupported');
+      try{ await navigator.clipboard.write([new ClipboardItem({'image/png': png})]); }  // 优先用 Promise 形式：在用户手势内立即发起写入
+      catch(err){ const b=await png; await navigator.clipboard.write([new ClipboardItem({'image/png': b})]); }
+      toast(`PNG 已复制到剪贴板（${e.w*scale} × ${e.h*scale}）`);
+    }catch(err){
+      try{ dl('china-fin-reg-framework.png', await png); toast('当前浏览器不支持直接复制图片，已改为下载 PNG'); }
+      catch(err2){ toast('PNG 导出失败：'+(err2 && err2.message || err && err.message || err)); }
+    }
+  })();
+}
+document.getElementById('pngBtn').onclick = exportPNG;
+
+// 移动端初始状态：图例默认收起；跨越断点（窗口缩放 / 平板旋转）时重置视图与图例状态，避免桌面"整图适配"留在手机布局里（桌面端普通缩放窗口不触发）
+if(isMobile()){ legendEl.style.display='none'; document.getElementById('legendHint').textContent='展开 ▸'; }
+let wasMobile = isMobile();
+function onBreakpoint(){ const m=isMobile(); if(m===wasMobile) return; wasMobile=m; sheetOpen=false; document.body.classList.remove('sheet-open'); panelToggle.classList.remove('active');
+  legendEl.style.display=m?'none':''; document.getElementById('legendHint').textContent=m?'展开 ▸':'点击连线类型可隐藏 / 显示 ▾'; resetVB(); }
+matchMedia('(max-width: 860px)').addEventListener('change', onBreakpoint);
+let rsT=null; window.addEventListener('resize', ()=>{ clearTimeout(rsT); rsT=setTimeout(onBreakpoint, 120); });
+resetVB(); render();
+
+</script>
+</body>
+</html>
+
